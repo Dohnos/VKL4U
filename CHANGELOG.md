@@ -2,7 +2,7 @@
 
 Všechny důležité změny webu. Verze podle [SemVer](https://semver.org/lang/cs/):
 **MAJOR**: zásadní přestavba · **MINOR**: nová funkce nebo sekce · **PATCH**: oprava a drobnost.
-Verze je v `package.json`, v patičce webu a jako git tag `vX.Y.Z`.
+Verze je v `package.json` a v patičce webu (`v1.2.0`). Volitelně ji lze označit v GitHub → Releases tagem `vX.Y.Z`.
 
 ## [1.2.0] – 2026-12-12
 

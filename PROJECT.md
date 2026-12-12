@@ -60,7 +60,8 @@ Prohlížeč ── statické HTML (Firebase Hosting / GitHub Pages)
 1. Upravit kód a ověřit `npm run check && npm run build` (při změně pravidel i `npm run test:rules`).
 2. Zvýšit `version` v `package.json` (patch / minor / major).
 3. Zapsat změny do `CHANGELOG.md` a aktualizovat sekce **Stav** a **Rozhodnutí** v tomto souboru.
-4. Commit, tag `vX.Y.Z`, push do `main`. CI web sestaví a nasadí.
+4. Commit se zprávou `vX.Y.Z: …` a push do `main`. CI web sestaví a nasadí.
+5. Volitelně GitHub → Releases → *Draft a new release* s tagem `vX.Y.Z` a textem z CHANGELOGu.
 
 ## Známá omezení
 - Firestore REST s veřejným API klíčem: zápis chrání jen pravidla (validace polí, `createdAt` ±10 min).
