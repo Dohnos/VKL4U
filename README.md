@@ -1,134 +1,120 @@
-# Vyklizeni4U – web pro poptávky vyklízení (Astro)
+# Vyklizeni4U – web pro poptávky vyklízení
 
-Statický web **vyklizeni4u.cz** pro sběr poptávek na vyklízení bytů, domů a pozůstalostí s odvozem
-starožitností, knih, retro věcí a starých krámů. Základna Olomouc, působnost Olomoucký, Zlínský,
-Jihomoravský a Moravskoslezský kraj.
+Statický web **vyklizeni4u.cz** v Astro: vyklízení bytů, domů a pozůstalostí s odvozem starožitností,
+knih, retro věcí a starých krámů. Poptávky se ukládají do **Firebase Firestore**, web běží na
+**Firebase Hosting** (do té doby náhled na GitHub Pages).
 
-- **Astro 7**, statický výstup, ~8 kB JavaScriptu (jen kalkulačka a formulář), CSS inline
-- **Lighthouse (mobil):** výkon 98 · přístupnost 100 · best practices 100 · SEO 100
-- **70 stránek:** 8 služeb, 4 kraje, 43 měst, ceník s kalkulačkou, rádce, poptávka…
+📒 Stav projektu a rozhodnutí: [`PROJECT.md`](PROJECT.md) · 📝 Historie verzí: [`CHANGELOG.md`](CHANGELOG.md)
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321
-npm run build    # výstup do dist/
+npm run dev          # http://localhost:4321 (formulář v demo režimu)
+npm run check        # kontrola typů
+npm run build        # výstup do dist/
+npm run test:rules   # test pravidel Firestore/Storage v emulátoru (vyžaduje Javu)
+npm run deploy       # ruční nasazení na Firebase (po `npx firebase-tools login`)
 ```
 
-## ⚠️ Před spuštěním (DEMO data)
+## ⚠️ Před spuštěním přepsat DEMO data
 
 | Co | Kde |
 |---|---|
-| Název firmy, IČO, adresa, telefon, e-mail, WhatsApp | `src/config/site.ts` |
-| Statistiky (počet zakázek, hodnocení) | `src/config/site.ts` → `stats` |
-| Recenze (**smyšlené – nutno nahradit reálnými**) | `src/data/reviews.ts` |
+| Firma, IČO, adresa, telefon, e-mail, WhatsApp, statistiky | `src/config/site.ts` |
+| Recenze (**smyšlené, nutno nahradit reálnými**) | `src/data/reviews.ts` |
 | Ceny kalkulačky a ceníku | `src/config/pricing.ts` |
-| Fotky (místo ilustrací) | `src/assets/photos/` – viz README tam |
+| Fotky (jinak se zobrazí ilustrace) | `src/assets/photos/` (viz README tam) |
 | Text GDPR (nechat zkontrolovat) | `src/pages/ochrana-osobnich-udaju.astro` |
 | **Povolit indexaci** | proměnná `PUBLIC_SITE_LAUNCHED=true` |
 
-Dokud není `PUBLIC_SITE_LAUNCHED=true`, mají všechny stránky `noindex`, aby se demo data nedostala do Googlu.
+## Nasazení na Firebase
+
+### 1. Firebase projekt
+1. [console.firebase.google.com](https://console.firebase.google.com) → **Create project** (např. `vyklizeni4u`).
+2. **Build → Firestore Database → Create database**, lokace **europe-west3 (Frankfurt)**, *production mode*.
+3. *(volitelné, tarif Blaze)* **Build → Storage → Get started**, stejná lokace. Umožní nahrávat fotky z formuláře.
+4. **Project settings → General → Your apps → Web (`</>`)**: zaregistrujte aplikaci a zkopírujte
+   `apiKey`, `projectId` a `storageBucket`.
+5. **Build → Hosting → Get started** (aktivace hostingu).
+6. V `.firebaserc` přepište `vyklizeni4u` na skutečné ID projektu.
+
+### 2. Automatické nasazení z GitHubu
+1. **Google Cloud Console → IAM → Service accounts** (projekt Firebase) → *Create service account*
+   s rolemi **Firebase Admin** a **Service Usage Consumer** → *Keys → Add key → JSON*.
+2. GitHub repo → **Settings → Secrets and variables → Actions**:
+   - **Secret** `FIREBASE_SERVICE_ACCOUNT` = celý obsah JSON klíče
+   - **Variables** `PUBLIC_FIREBASE_API_KEY`, `PUBLIC_FIREBASE_PROJECT_ID`,
+     volitelně `PUBLIC_FIREBASE_STORAGE_BUCKET`, `PUBLIC_GA_ID`, `PUBLIC_SKLIK_RETARGETING_ID`,
+     a až bude vše hotové `PUBLIC_SITE_LAUNCHED=true`
+3. Push do `main` → workflow `.github/workflows/build-deploy.yml` provede kontrolu, build a
+   `firebase deploy` (hosting + pravidla Firestore, a pravidla Storage, pokud je nastaven bucket).
+
+Dokud secret `FIREBASE_SERVICE_ACCOUNT` neexistuje, workflow nasazuje náhled na
+**https://dohnos.github.io/VKL4U/** (GitHub Pages). Po přechodu na Firebase lze Pages v nastavení repa vypnout.
+
+### 3. Doména
+1. **Hosting → Add custom domain** → `vyklizeni4u.cz` (a `www.vyklizeni4u.cz`). Firebase zobrazí DNS záznamy
+   (TXT pro ověření + A záznamy), ty zadejte u registrátora.
+2. Přidejte i `vyklizim4u.cz` s volbou **Redirect** na `vyklizeni4u.cz`.
+3. SSL certifikát vystaví Firebase automaticky (do 24 h).
+
+### 4. Kde najdu poptávky
+**Firestore Database → kolekce `leads`**: každá poptávka obsahuje službu, město, velikost, poznámku,
+kontakt, odhad z kalkulačky, stránku, ze které přišla, a UTM. Fotky jsou ve **Storage → `leads/{id}/`**.
+Upozornění e-mailem lze doplnit (Cloud Function nebo rozšíření *Trigger Email*, obojí vyžaduje Blaze).
+
+### Bezpečnost
+- Web smí do Firestore jen **vytvořit** poptávku. Pravidla kontrolují povolená pole, délky, telefon,
+  `status == 'new'` a čerstvé `createdAt`. Číst a mazat může jen přihlášený admin (custom claim `admin`).
+- Storage přijme jen `leads/{id}/foto-N.jpg`, obrázek do 5 MB.
+- `npm run test:rules` ověří 10 scénářů (povolené i zakázané zápisy) v emulátoru.
+- `apiKey` Firebase není tajný. Pro ochranu proti spamu doporučujeme zapnout **App Check**.
 
 ## Struktura
 
 ```
 src/
-  config/site.ts        firemní údaje, navigace
-  config/pricing.ts     ceník + parametry kalkulačky
-  data/services.ts      8 služeb (texty, FAQ, ceny od, klíčová slova)
-  data/regions.ts       4 kraje
-  data/cities.ts        43 měst – části, okolní obce, vzdálenost, unikátní texty
-  data/reviews.ts       recenze (DEMO)
-  content/radce/*.md    články rádce (Markdown)
-  pages/[slug].astro    služby + kraje + města (ploché SEO URL)
-  components/pages/     šablony ServicePage / RegionPage / CityPage
-  scripts/leads.ts      odeslání poptávky (Firebase / Cloudflare / demo)
-firebase/               bezpečnostní pravidla Firestore + Storage
-cloudflare/             Worker + D1 schéma (alternativa k Firebase)
+  config/site.ts         firemní údaje, kontakty, navigace
+  config/pricing.ts      ceník a parametry kalkulačky
+  data/services.ts       8 služeb (texty, FAQ, ceny, klíčová slova)
+  data/regions.ts        4 kraje
+  data/cities.ts         43 měst (části, okolní obce, vzdálenost, unikátní texty)
+  data/reviews.ts        recenze (DEMO)
+  content/radce/*.md     články rádce
+  pages/[slug].astro     služby + kraje + města (ploché SEO URL)
+  components/pages/      šablony ServicePage / RegionPage / CityPage
+  components/Header.astro  menu (desktop dropdowny, mobilní panel)
+  scripts/lead-form.ts   formulář (kroky, validace, fotky)
+  scripts/leads.ts       uložení do Firestore/Storage (REST, bez SDK)
+firebase/                pravidla Firestore + Storage, indexy, test pravidel
+firebase.json            hosting (cache, bezpečnostní hlavičky) + pravidla
 ```
 
-Nové město přidáte jedním záznamem v `src/data/cities.ts`. Stránka, sitemap, odkazy v patičce,
+Nové město přidáte jedním záznamem v `src/data/cities.ts`. Stránka, sitemap, menu, patička,
 kalkulačka i formulář se vygenerují samy.
 
-## Databáze poptávek
+## SEO
 
-Nastavuje se proměnnou `PUBLIC_LEADS_PROVIDER` (`demo` | `firebase` | `cloudflare`).
+- URL: `/vyklizeni-bytu/` (služby), `/olomoucky-kraj/` (kraje), `/vyklizeni-olomouc/` (města), `/radce/…`
+- Unikátní title a description na všech stránkách, jeden H1, canonical na `https://vyklizeni4u.cz`, OG, sitemap, robots
+- Schema.org: LocalBusiness, Service (areaServed City), FAQPage, BreadcrumbList, Article
+- Stránky měst mají vlastní obsah (zástavba, místní tip, části města, obce, dojezd, cena dopravy)
+- Lighthouse (mobil): výkon 98 · přístupnost 100 · best practices 100 · SEO 100
 
-### Varianta A – Firebase (doporučeno pro GitHub Pages)
-1. console.firebase.google.com → nový projekt → **Firestore** (region `eur3`) a **Storage**.
-2. Projekt → Nastavení → Web app → zkopírujte `apiKey`, `projectId`, `storageBucket`.
-3. Nahrajte pravidla: `npx firebase-tools deploy --only firestore:rules,storage` (soubor `firebase.json`).
-   Pravidla povolují z webu jen **vytvoření** poptávky s validací. Číst může pouze admin.
-4. Nastavte proměnné `PUBLIC_LEADS_PROVIDER=firebase`, `PUBLIC_FIREBASE_API_KEY`,
-   `PUBLIC_FIREBASE_PROJECT_ID`, `PUBLIC_FIREBASE_STORAGE_BUCKET`.
-5. Poptávky uvidíte ve Firestore v kolekci `leads`, fotky ve Storage `leads/{id}/`.
-   Upozornění e-mailem: rozšíření **Trigger Email** nebo Cloud Function na `leads/{id}` onCreate.
-
-### Varianta B – Cloudflare (D1 + R2 + Worker, s Turnstile antispamem)
-```bash
-cd cloudflare
-npx wrangler d1 create vyklizeni4u-leads          # ID vložte do wrangler.toml
-npx wrangler d1 execute vyklizeni4u-leads --remote --file=schema.sql
-npx wrangler r2 bucket create vyklizeni4u-photos
-npx wrangler secret put TURNSTILE_SECRET           # volitelné
-npx wrangler secret put NOTIFY_WEBHOOK             # volitelné (Slack/Make/Telegram)
-npx wrangler deploy
-```
-Pak `PUBLIC_LEADS_PROVIDER=cloudflare`, `PUBLIC_CF_LEADS_ENDPOINT=https://…/api/leads`,
-volitelně `PUBLIC_TURNSTILE_SITEKEY`.
-
-## Nasazení na GitHub Pages
-
-Push do větve `main` spustí `.github/workflows/deploy.yml`: instalace, kontrola typů, build a nasazení.
-
-1. Repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Pokud je výchozí větev jiná než `main`, přepněte ji v **Settings → General → Default branch** na `main`
-   (prostředí `github-pages` standardně povoluje nasazení jen z výchozí větve).
-3. Volitelně **Settings → Secrets and variables → Actions → Variables** (viz `.env.example`).
-4. Web poběží na **https://dohnos.github.io/VKL4U/**. Odkazy se při buildu automaticky doplní o `/VKL4U/`.
-
-### Vlastní doména (až bude DNS připravené)
-1. Přidejte Actions variable `CUSTOM_DOMAIN=vyklizeni4u.cz` (workflow pak vytvoří `CNAME` a web poběží v kořeni domény).
-2. U registrátora nastavte DNS:
-   - `A` záznamy pro `vyklizeni4u.cz`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - `CNAME` pro `www` → `dohnos.github.io`
-3. **Settings → Pages → Custom domain** = `vyklizeni4u.cz` a zapněte **Enforce HTTPS**.
-4. Doménu `vyklizim4u.cz` přesměrujte (301) na `vyklizeni4u.cz` u registrátora.
-
-Canonical URL a sitemap vždy míří na `https://vyklizeni4u.cz`, takže se dočasná adresa na github.io neindexuje
-jako duplicita (a do spuštění má web stejně `noindex`).
-
-## SEO – co je hotové
-
-- **Struktura URL:** `/vyklizeni-bytu/` (služby), `/olomoucky-kraj/` (kraje), `/vyklizeni-olomouc/` (města), `/radce/…`
-- **Unikátní title a description** na všech 70 stránkách (ověřeno auditem), jeden H1, canonical, OG, sitemap, robots.txt
-- **Schema.org:** LocalBusiness (areaServed kraje a města), Service s areaServed City, FAQPage, BreadcrumbList, Article
-- **Stránky měst nejsou šablonové kopie:** každé město má vlastní popis zástavby, místní tip, části města, okolní obce,
-  vzdálenost, cenu dopravy, termín, předvyplněnou kalkulačku a formulář a 3 varianty úvodního textu
-- **Interní prolinkování:** patička → všechna města, služby → velká města, města → služby a sousední města, kraj → města
-- **Konverze:** 3krokový formulář s fotkami, kalkulačka → předvyplněná poptávka, sticky lišta Zavolat/WhatsApp/Poptávka
-  na mobilu, měření `generate_lead`, `click_phone`, `click_whatsapp` (GA4, po souhlasu s cookies)
-
-### Mapa klíčových slov
-| Stránka | Hlavní slova |
+| Stránka | Hlavní klíčová slova |
 |---|---|
-| `/` | vyklízení bytů, vyklizení bytu a domu, odvoz starých věcí, Morava |
+| `/` | vyklízení bytů, vyklizení bytu a domu, odvoz starých věcí |
 | `/vyklizeni-bytu/` | vyklizení bytu, vyklízení bytů, cena, po nájemníkovi |
 | `/vyklizeni-domu/` | vyklizení domu, chalupy, chaty |
-| `/vyklizeni-pozustalosti/` | vyklizení bytu po zemřelém, pozůstalosti, po babičce |
-| `/odvoz-starozitnosti-a-retro/` | odvoz starožitností, retro nábytku, kam se starožitnostmi |
-| `/odvoz-knih/` | odvoz knih, kam se starými knihami, odvoz knihovny |
-| `/odvoz-nabytku/` | odvoz nábytku, likvidace nábytku, odvoz sedačky, krámů |
+| `/vyklizeni-pozustalosti/` | vyklizení bytu po zemřelém, pozůstalosti |
+| `/odvoz-starozitnosti-a-retro/` | odvoz starožitností, retro nábytku |
+| `/odvoz-knih/` | odvoz knih, kam se starými knihami |
+| `/odvoz-nabytku/` | odvoz nábytku, likvidace nábytku, odvoz krámů |
 | `/vyklizeni-sklepu-pudy-garaze/` | vyklizení sklepa, půdy, garáže |
-| `/vyklizeni-{mesto}/` | vyklizení bytu {město}, vyklízení {město}, odvoz nábytku {město} |
-| `/cenik/` | cena vyklizení bytu, kolik stojí vyklizení, kalkulačka |
+| `/vyklizeni-{mesto}/` | vyklizení bytu {město}, vyklízení {město} |
+| `/cenik/` | cena vyklizení bytu, kolik stojí vyklizení |
 
-## Po spuštění (checklist)
-
-- [ ] Google Search Console + odeslat `sitemap-index.xml`
-- [ ] **Seznam Webmaster** (search.seznam.cz/webmaster) + sitemap. Seznam má v ČR stále významný podíl.
-- [ ] **Firmy.cz** profil (Seznam) a **Google Business Profile** (Olomouc, oblast působnosti = 4 kraje)
-- [ ] Sbírat recenze na Google a Firmy.cz a reálné recenze přenést do `reviews.ts`
-- [ ] Vlastní fotky z realizací (před/po) do `src/assets/photos/`
-- [ ] Přidávat články do rádce (1–2 měsíčně), např. „Kam se starým nábytkem v Olomouci“
-- [ ] Kombinované stránky služba + město pro 5–8 největších měst (fáze 2)
-- [ ] Ověřit hledanost klíčových slov ve Skliku a v Google Keyword Planneru a doladit texty
+### Po spuštění
+- [ ] Google Search Console + sitemap `sitemap-index.xml`
+- [ ] Seznam Webmaster + sitemap, profil na **Firmy.cz**
+- [ ] **Google Business Profile** (Olomouc, oblast působnosti 4 kraje)
+- [ ] Reálné recenze a fotky z realizací

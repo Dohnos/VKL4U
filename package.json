@@ -1,12 +1,16 @@
 {
   "name": "vyklizeni4u",
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "check": "astro check",
+    "test:rules": "npx --yes firebase-tools@15 emulators:exec --only firestore,storage --project demo-v4u \"node firebase/test-rules.mjs\"",
+    "deploy": "npm run build && npx --yes firebase-tools@15 deploy --only hosting,firestore,storage",
+    "images": "node scripts/make-images.mjs",
     "astro": "astro"
   },
   "dependencies": {
@@ -20,5 +24,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "typescript": "^6.0.3"
-  }
+  },
+  "description": "Web vyklizeni4u.cz – poptávky vyklízení bytů a domů s odvozem starožitností, knih a retro věcí (Morava)."
 }

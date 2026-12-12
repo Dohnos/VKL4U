@@ -19,9 +19,9 @@ export function initLeadForm(form: HTMLFormElement) {
   const next = form.querySelector<HTMLButtonElement>('[data-next]')!;
   const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
   const err = form.querySelector<HTMLElement>('[data-error]')!;
-  const fileInput = form.querySelector<HTMLInputElement>('input[type="file"]')!;
-  const previews = form.querySelector<HTMLUListElement>('[data-previews]')!;
-  const drop = form.querySelector<HTMLElement>('[data-drop]')!;
+  const fileInput = form.querySelector<HTMLInputElement>('input[type="file"]');
+  const previews = form.querySelector<HTMLUListElement>('[data-previews]');
+  const drop = form.querySelector<HTMLElement>('[data-drop]');
   let files: File[] = [];
   let current = 0;
   utm();
@@ -66,6 +66,7 @@ export function initLeadForm(form: HTMLFormElement) {
   prev.addEventListener('click', () => show(current - 1));
 
   const renderPreviews = () => {
+    if (!previews) return;
     previews.innerHTML = '';
     files.forEach((f, i) => {
       const li = document.createElement('li');
@@ -89,10 +90,12 @@ export function initLeadForm(form: HTMLFormElement) {
     files = [...files, ...[...list].filter((f) => f.type.startsWith('image/'))].slice(0, 10);
     renderPreviews();
   };
-  fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value = ''; });
-  ['dragover', 'dragenter'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('border-ink'); }));
-  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('border-ink')));
-  drop.addEventListener('drop', (e) => { e.preventDefault(); addFiles((e as DragEvent).dataTransfer?.files ?? null); });
+  if (fileInput && drop) {
+    fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value = ''; });
+    ['dragover', 'dragenter'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('border-ink'); }));
+    ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('border-ink')));
+    drop.addEventListener('drop', (e) => { e.preventDefault(); addFiles((e as DragEvent).dataTransfer?.files ?? null); });
+  }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -133,7 +136,7 @@ export function initLeadForm(form: HTMLFormElement) {
     submit.disabled = true;
     submit.textContent = files.length ? 'Nahrávám fotky…' : 'Odesílám…';
     try {
-      await submitLead(lead, files, String(fd.get('cf-turnstile-response') ?? ''));
+      await submitLead(lead, files);
       (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'generate_lead', { service: lead.service, city: lead.city });
       sessionStorage.setItem('v4u-lead-name', lead.name.split(' ')[0]);
       location.href = withBase('/dekujeme/');
