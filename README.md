@@ -1,18 +1,19 @@
 # Vyklizeni4U – web pro poptávky vyklízení
 
 Statický web **vyklizeni4u.cz** v Astro: vyklízení bytů, domů a pozůstalostí s odvozem starožitností,
-knih, retro věcí a starých krámů. Poptávky se ukládají do **Firebase Firestore**, web běží na
-**Firebase Hosting** (do té doby náhled na GitHub Pages).
+knih, retro věcí a starých krámů. Web i příjem poptávek běží na **Cloudflare**: Worker se statickými
+stránkami, databáze **D1**, fotky v **R2** nebo **Cloudinary**, upozornění e-mailem přes **Email Routing**.
+Do nastavení Cloudflare běží náhled na GitHub Pages.
 
 📒 Stav projektu a rozhodnutí: [`PROJECT.md`](PROJECT.md) · 📝 Historie verzí: [`CHANGELOG.md`](CHANGELOG.md)
 
 ```bash
 npm install
 npm run dev          # http://localhost:4321 (formulář v demo režimu)
-npm run check        # kontrola typů
+npm run cf:dev       # http://localhost:8787 web + API lokálně (D1, R2, e-mail bez účtu Cloudflare)
+npm run check        # kontrola typů webu i Workeru
 npm run build        # výstup do dist/
-npm run test:rules   # test pravidel Firestore/Storage v emulátoru (vyžaduje Javu)
-npm run deploy       # ruční nasazení na Firebase (po `npx firebase-tools login`)
+npm run deploy       # ruční nasazení (po `npx wrangler login`), hodnoty bere z .env
 ```
 
 ## ⚠️ Před spuštěním přepsat DEMO data
@@ -26,48 +27,81 @@ npm run deploy       # ruční nasazení na Firebase (po `npx firebase-tools log
 | Text GDPR (nechat zkontrolovat) | `src/pages/ochrana-osobnich-udaju.astro` |
 | **Povolit indexaci** | proměnná `PUBLIC_SITE_LAUNCHED=true` |
 
-## Nasazení na Firebase
+## Nasazení na Cloudflare
 
-### 1. Firebase projekt
-1. [console.firebase.google.com](https://console.firebase.google.com) → **Create project** (např. `vyklizeni4u`).
-2. **Build → Firestore Database → Create database**, lokace **europe-west3 (Frankfurt)**, *production mode*.
-3. *(volitelné, tarif Blaze)* **Build → Storage → Get started**, stejná lokace. Umožní nahrávat fotky z formuláře.
-4. **Project settings → General → Your apps → Web (`</>`)**: zaregistrujte aplikaci a zkopírujte
-   `apiKey`, `projectId` a `storageBucket`.
-5. **Build → Hosting → Get started** (aktivace hostingu).
-6. V `.firebaserc` přepište `vyklizeni4u` na skutečné ID projektu.
+Jak to funguje: workflow `.github/workflows/build-deploy.yml` při pushi do `main` sestaví web a příkazem
+`wrangler deploy` nahraje **Worker `vyklizeni4u`**. Ten obsluhuje statické stránky z `dist/` a API
+`/api/lead`. Při prvním nasazení si Wrangler sám založí databázi **D1 `vyklizeni4u-db`** (v EU) a případně
+bucket R2. Tabulku `leads` založí Worker při první poptávce. Nic se nemusí vytvářet ručně ani kopírovat ID.
 
-### 2. Automatické nasazení z GitHubu
-1. **Google Cloud Console → IAM → Service accounts** (projekt Firebase) → *Create service account*
-   s rolemi **Firebase Admin** a **Service Usage Consumer** → *Keys → Add key → JSON*.
-2. GitHub repo → **Settings → Secrets and variables → Actions**:
-   - **Secret** `FIREBASE_SERVICE_ACCOUNT` = celý obsah JSON klíče
-   - **Variables** `PUBLIC_FIREBASE_API_KEY`, `PUBLIC_FIREBASE_PROJECT_ID`,
-     volitelně `PUBLIC_FIREBASE_STORAGE_BUCKET`, `PUBLIC_GA_ID`, `PUBLIC_SKLIK_RETARGETING_ID`,
-     a až bude vše hotové `PUBLIC_SITE_LAUNCHED=true`
-3. Push do `main` → workflow `.github/workflows/build-deploy.yml` provede kontrolu, build a
-   `firebase deploy` (hosting + pravidla Firestore, a pravidla Storage, pokud je nastaven bucket).
+### 1. Účet, doména, klíč (povinné)
+1. Účet na [dash.cloudflare.com](https://dash.cloudflare.com) (stačí tarif Free).
+2. **Add a site** → `vyklizeni4u.cz` → Free → u registrátora domény změňte NS servery na ty od Cloudflare.
+3. **Account ID**: dashboard → *Workers & Pages* → vpravo *Account details* → zkopírovat.
+4. **API token**: *My Profile → API Tokens → Create Token* → šablona **Edit Cloudflare Workers** →
+   přidejte řádky **Account · D1 · Edit**, **Account · Email Routing Addresses · Read** a **Zone · DNS · Edit**
+   (pro připojení domény) → *Account Resources*: váš účet, *Zone Resources*: `vyklizeni4u.cz`.
+5. GitHub repo → **Settings → Secrets and variables → Actions**:
 
-Dokud secret `FIREBASE_SERVICE_ACCOUNT` neexistuje, workflow nasazuje náhled na
-**https://dohnos.github.io/VKL4U/** (GitHub Pages). Po přechodu na Firebase lze Pages v nastavení repa vypnout.
+   | Typ | Název | Hodnota |
+   |---|---|---|
+   | Secret | `CLOUDFLARE_API_TOKEN` | token z bodu 4 |
+   | Variable | `CLOUDFLARE_ACCOUNT_ID` | ID z bodu 3 |
+   | Variable | `CUSTOM_DOMAIN` | `vyklizeni4u.cz` (až je doména v Cloudflare aktivní) |
+   | Variable | `NOTIFY_EMAIL` | vaše schránka pro poptávky (viz krok 2) |
 
-### 3. Doména
-1. **Hosting → Add custom domain** → `vyklizeni4u.cz` (a `www.vyklizeni4u.cz`). Firebase zobrazí DNS záznamy
-   (TXT pro ověření + A záznamy), ty zadejte u registrátora.
-2. Přidejte i `vyklizim4u.cz` s volbou **Redirect** na `vyklizeni4u.cz`.
-3. SSL certifikát vystaví Firebase automaticky (do 24 h).
+6. **Actions → Build a nasazení → Run workflow** (nebo jakýkoliv push do `main`).
+7. Kontrola: `https://vyklizeni4u.cz/api/status` (nebo adresa `*.workers.dev` z logu) vrátí, co je zapnuté.
 
-### 4. Kde najdu poptávky
-**Firestore Database → kolekce `leads`**: každá poptávka obsahuje službu, město, velikost, poznámku,
-kontakt, odhad z kalkulačky, stránku, ze které přišla, a UTM. Fotky jsou ve **Storage → `leads/{id}/`**.
-Upozornění e-mailem lze doplnit (Cloud Function nebo rozšíření *Trigger Email*, obojí vyžaduje Blaze).
+### 2. E-mail s poptávkou (doporučeno)
+Cloudflare nemá klasické SMTP. Ze stejného účtu ale umí posílat e-maily přes **Email Routing**, zdarma.
+1. Doména → **Email → Email Routing → Enable** (Cloudflare přidá MX a SPF záznamy).
+2. **Destination addresses** → přidejte svou schránku (Gmail, Seznam…) a potvrďte ověřovací e-mail.
+3. Variable `NOTIFY_EMAIL` = tato adresa. Volitelně `MAIL_FROM` (výchozí `web@vyklizeni4u.cz`).
+4. Tip: v *Routing rules* si nastavte i `poptavky@vyklizeni4u.cz` → vaše schránka.
 
-### Bezpečnost
-- Web smí do Firestore jen **vytvořit** poptávku. Pravidla kontrolují povolená pole, délky, telefon,
-  `status == 'new'` a čerstvé `createdAt`. Číst a mazat může jen přihlášený admin (custom claim `admin`).
-- Storage přijme jen `leads/{id}/foto-N.jpg`, obrázek do 5 MB.
-- `npm run test:rules` ověří 10 scénářů (povolené i zakázané zápisy) v emulátoru.
-- `apiKey` Firebase není tajný. Pro ochranu proti spamu doporučujeme zapnout **App Check**.
+Každá poptávka pak přijde jako e-mail s číslem (`V4U-1A2B3C`), všemi údaji a **fotkami v příloze**.
+*Odpovědět* míří rovnou na e-mail zákazníka. E-mail jde jen na ověřené adresy, takže zákazníkovi
+potvrzení neposílá (zobrazí se mu stránka s poděkováním a číslem poptávky).
+
+### 3. Fotky (volitelné): R2 nebo Cloudinary
+Bez nastavení přijdou fotky jen jako přílohy e-mailu. Pro trvalé uložení zvolte jedno:
+
+| | R2 (Cloudflare) | Cloudinary |
+|---|---|---|
+| Nastavení | dashboard → **R2 Object Storage** → aktivovat (zdarma 10 GB, vyžaduje kartu) | účet na cloudinary.com (Free) → *Settings → API Keys* |
+| GitHub Variables | `PHOTO_STORAGE=r2` | `PHOTO_STORAGE=cloudinary`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` |
+| GitHub Secrets | – | `CLOUDINARY_API_SECRET` |
+| Kde fotky najdu | R2 → bucket `vyklizeni4u-fotky` → `leads/RRRR-MM/{id}/` | Media Library → `vyklizeni4u/leads/…`, odkazy jsou i v e-mailu |
+
+Fotky nahrává Worker (podepsaný upload), API secret se do prohlížeče nikdy nedostane.
+
+### 4. Ochrana proti spamu (volitelné): Turnstile
+Vždy zapnuto: skryté pole pro roboty, max. 5 odeslání/min z jedné IP, kontrola původu a validace dat.
+Navíc lze zapnout **Turnstile** (neviditelná „captcha“ od Cloudflare): dashboard → *Turnstile → Add widget*
+→ hostname `vyklizeni4u.cz`, režim *Managed* → Variable `PUBLIC_TURNSTILE_SITE_KEY`, Secret `TURNSTILE_SECRET`.
+
+### 5. www a vyklizim4u.cz
+- **www:** DNS záznam `AAAA www 100::` (proxied) + *Rules → Redirect Rules → šablona „Redirect from WWW to root“*.
+- **vyklizim4u.cz:** přidat jako další doménu, DNS `AAAA @ 100::` (proxied) a Redirect Rule
+  301 na `https://vyklizeni4u.cz` se zachováním cesty.
+
+### 6. Kde najdu poptávky
+- **E-mail** (krok 2), nejpohodlnější.
+- **D1:** *Workers & Pages → D1 → vyklizeni4u-db → Console*:
+  ```sql
+  SELECT ref, created_at, service, city, name, phone, email, note, status
+  FROM leads ORDER BY created_at DESC LIMIT 50;
+  UPDATE leads SET status = 'done' WHERE ref = 'V4U-1A2B3C';
+  ```
+  Sloupec `emailed` ukazuje, zda odešel e-mail, `notify_error` případnou chybu (fotky, e-mail).
+
+Po přechodu na Cloudflare lze v nastavení repa vypnout GitHub Pages
+(dokud chybí `CLOUDFLARE_API_TOKEN`, workflow nasazuje náhled na https://dohnos.github.io/VKL4U/).
+
+### Cena
+Na tarifu Free: statické stránky bez limitu, Worker 100 000 požadavků/den (spouští se jen pro `/api/*`),
+D1 5 GB, Email Routing zdarma, R2 10 GB/měsíc zdarma.
 
 ## Struktura
 
@@ -84,9 +118,12 @@ src/
   components/pages/      šablony ServicePage / RegionPage / CityPage
   components/Header.astro  menu (desktop dropdowny, mobilní panel)
   scripts/lead-form.ts   formulář (kroky, validace, fotky)
-  scripts/leads.ts       uložení do Firestore/Storage (REST, bez SDK)
-firebase/                pravidla Firestore + Storage, indexy, test pravidel
-firebase.json            hosting (cache, bezpečnostní hlavičky) + pravidla
+  scripts/leads.ts       odeslání na /api/lead (zmenšení fotek, demo režim)
+public/_headers          cache a bezpečnostní hlavičky na Cloudflare
+worker/                  Cloudflare Worker: index.ts (API), lead.ts (validace, D1),
+                         photos.ts (R2/Cloudinary), mail.ts (e-mail přes Email Routing)
+wrangler.jsonc           konfigurace Workeru (assets, D1, R2, e-mail, limit)
+scripts/wrangler-config.mjs  z GitHub proměnných vytvoří konfiguraci pro nasazení
 ```
 
 Nové město přidáte jedním záznamem v `src/data/cities.ts`. Stránka, sitemap, menu, patička,

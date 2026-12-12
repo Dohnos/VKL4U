@@ -1,0 +1,44 @@
+// Cloudflare Worker: statický web (dist/) + API pro poptávky (/api/*).
+// Lokálně: `npm run cf:dev` (D1, R2, e-mail i limit běží lokálně bez účtu).
+// Nasazení: GitHub Actions vygeneruje z tohoto souboru wrangler.deploy.jsonc
+// (scripts/wrangler-config.mjs) podle proměnných v GitHubu. Volitelné vazby
+// (R2, e-mail) se nasadí jen pokud jsou zapnuté. Viz README.md → Cloudflare.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vyklizeni4u",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "keep_vars": true,
+  "observability": { "enabled": true },
+
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page",
+    // Worker se spouští jen pro API, statické stránky obsluhuje Cloudflare přímo (zdarma, bez limitu)
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Databáze poptávek. ID není potřeba: první `wrangler deploy` databázi založí sám (v EU).
+  "d1_databases": [{ "binding": "DB", "database_name": "vyklizeni4u-db", "jurisdiction": "eu" }],
+
+  // Volitelné: fotky do R2 (zapíná proměnná PHOTO_STORAGE=r2). R2 je potřeba jednou aktivovat v dashboardu.
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "vyklizeni4u-fotky", "jurisdiction": "eu" }],
+
+  // Volitelné: upozornění e-mailem přes Cloudflare Email Routing (zapíná proměnná NOTIFY_EMAIL).
+  // Cílová adresa musí být v Email Routing ověřená, odesílatel musí být na vaší doméně.
+  "send_email": [{ "name": "MAILER", "destination_address": "poptavky@vyklizeni4u.cz" }],
+
+  // Ochrana proti spamu: max. 5 odeslání za minutu z jedné IP adresy.
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } }],
+
+  "vars": {
+    "PHOTO_STORAGE": "r2",
+    "NOTIFY_EMAIL": "poptavky@vyklizeni4u.cz",
+    "MAIL_FROM": "web@vyklizeni4u.cz",
+    "SITE_HOST": "vyklizeni4u.cz",
+    "CLOUDINARY_CLOUD_NAME": "",
+    "CLOUDINARY_API_KEY": ""
+  }
+}

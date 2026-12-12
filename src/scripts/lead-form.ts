@@ -1,8 +1,13 @@
-import { submitLead, type Lead } from './leads';
+import { LeadError, submitLead, type Lead } from './leads';
 import { withBase } from '@/config/site';
 
-const uid = () =>
-  (crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`).replace(/[^a-z0-9-]/gi, '');
+const ERRORS: Record<string, string> = {
+  captcha: 'Nepodařilo se ověřit, že nejste robot. Počkejte chvilku a zkuste to znovu.',
+  rate: 'Odesíláte příliš rychle za sebou. Zkuste to prosím za minutu.',
+  phone: 'Zadejte prosím platné telefonní číslo.',
+  email: 'Zkontrolujte prosím e-mailovou adresu.',
+  too_large: 'Fotky jsou příliš velké. Odeberte prosím některé z nich.',
+};
 
 function utm(): string {
   const p = new URLSearchParams(location.search);
@@ -110,8 +115,6 @@ export function initLeadForm(form: HTMLFormElement) {
     } catch {}
 
     const lead: Lead = {
-      id: uid(),
-      createdAt: new Date().toISOString(),
       service: String(fd.get('service') ?? ''),
       city: String(fd.get('city') ?? ''),
       address: String(fd.get('address') ?? '').slice(0, 200),
@@ -129,14 +132,13 @@ export function initLeadForm(form: HTMLFormElement) {
       source: document.referrer.slice(0, 200),
       page: location.pathname,
       utm: utm(),
-      photos: [],
-      status: 'new',
     };
 
     submit.disabled = true;
     submit.textContent = files.length ? 'Nahrávám fotky…' : 'Odesílám…';
     try {
-      await submitLead(lead, files);
+      const ref = await submitLead(lead, files, { 'cf-turnstile-response': String(fd.get('cf-turnstile-response') ?? '') });
+      sessionStorage.setItem('v4u-lead-ref', ref);
       (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'generate_lead', { service: lead.service, city: lead.city });
       sessionStorage.setItem('v4u-lead-name', lead.name.split(' ')[0]);
       location.href = withBase('/dekujeme/');
@@ -144,7 +146,9 @@ export function initLeadForm(form: HTMLFormElement) {
       console.error(ex);
       submit.disabled = false;
       submit.textContent = 'Odeslat poptávku';
-      fail('Poptávku se nepodařilo odeslat. Zkuste to prosím znovu, nebo nám zavolejte.');
+      const code = ex instanceof LeadError ? ex.code : '';
+      fail(ERRORS[code] ?? 'Poptávku se nepodařilo odeslat. Zkuste to prosím znovu, nebo nám zavolejte.');
+      (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset();
     }
   });
 

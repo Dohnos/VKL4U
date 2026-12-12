@@ -1,9 +1,9 @@
 name: Build a nasazení
 
 # Push do main → kontrola typů + build → nasazení:
-#   • Firebase Hosting (+ pravidla Firestore/Storage), pokud existuje secret FIREBASE_SERVICE_ACCOUNT
-#     a variable PUBLIC_FIREBASE_PROJECT_ID
-#   • jinak GitHub Pages jako dočasný náhled (https://<uživatel>.github.io/<repo>/)
+#   • Cloudflare (Worker se statickým webem + D1 databáze poptávek), pokud existuje
+#     secret CLOUDFLARE_API_TOKEN a variable CLOUDFLARE_ACCOUNT_ID
+#   • jinak GitHub Pages jako dočasný náhled (formulář v demo režimu)
 # Pull request → jen kontrola a build.
 on:
   push:
@@ -26,9 +26,9 @@ jobs:
     outputs:
       target: ${{ steps.target.outputs.target }}
     env:
-      HAS_FIREBASE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
-      FIREBASE_PROJECT: ${{ vars.PUBLIC_FIREBASE_PROJECT_ID }}
+      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && vars.CLOUDFLARE_ACCOUNT_ID != '' }}
       CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
+      WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@v4
 
@@ -43,10 +43,11 @@ jobs:
       - name: Cíl nasazení a adresa webu
         id: target
         run: |
-          if [ "$HAS_FIREBASE" = "true" ] && [ -n "$FIREBASE_PROJECT" ]; then
-            echo "target=firebase" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_CLOUDFLARE" = "true" ]; then
+            echo "target=cloudflare" >> "$GITHUB_OUTPUT"
             echo "SITE_URL=https://${CUSTOM_DOMAIN:-vyklizeni4u.cz}" >> "$GITHUB_ENV"
             echo "BASE_PATH=/" >> "$GITHUB_ENV"
+            echo "PUBLIC_LEADS_API=/api/lead" >> "$GITHUB_ENV"
           elif [ -n "$CUSTOM_DOMAIN" ]; then
             echo "target=pages" >> "$GITHUB_OUTPUT"
             echo "SITE_URL=https://$CUSTOM_DOMAIN" >> "$GITHUB_ENV"
@@ -57,32 +58,42 @@ jobs:
             echo "BASE_PATH=/${{ github.event.repository.name }}" >> "$GITHUB_ENV"
           fi
 
-      - name: Kontrola typů
-        run: npx astro check
+      - name: Kontrola typů (web + Worker)
+        run: npm run check
 
       - name: Build
         run: npm run build
         env:
           PUBLIC_SITE_LAUNCHED: ${{ vars.PUBLIC_SITE_LAUNCHED }}
-          PUBLIC_FIREBASE_API_KEY: ${{ vars.PUBLIC_FIREBASE_API_KEY }}
-          PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.PUBLIC_FIREBASE_PROJECT_ID }}
-          PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
           PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
           PUBLIC_SKLIK_RETARGETING_ID: ${{ vars.PUBLIC_SKLIK_RETARGETING_ID }}
 
-      # ───── Firebase Hosting + pravidla databáze ─────
-      - name: Nasazení na Firebase
-        if: github.event_name != 'pull_request' && steps.target.outputs.target == 'firebase'
+      # ───── Cloudflare: Worker + statický web + D1 (+ volitelně R2, e-mail) ─────
+      - name: Konfigurace pro Cloudflare
+        if: steps.target.outputs.target == 'cloudflare'
         env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          STORAGE_BUCKET: ${{ vars.PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          NOTIFY_EMAIL: ${{ vars.NOTIFY_EMAIL }}
+          MAIL_FROM: ${{ vars.MAIL_FROM }}
+          PHOTO_STORAGE: ${{ vars.PHOTO_STORAGE }}
+          CLOUDINARY_CLOUD_NAME: ${{ vars.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ vars.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+        run: node scripts/wrangler-config.mjs
+
+      - name: Kontrola Workeru (bez nahrání)
+        if: steps.target.outputs.target == 'cloudflare' && github.event_name == 'pull_request'
+        run: npx wrangler deploy --config wrangler.deploy.jsonc --dry-run --outdir "$RUNNER_TEMP/worker"
+
+      - name: Nasazení na Cloudflare
+        if: steps.target.outputs.target == 'cloudflare' && github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          echo "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          ONLY="hosting,firestore"
-          if [ -n "$STORAGE_BUCKET" ]; then ONLY="$ONLY,storage"; fi
-          npx --yes firebase-tools@15 deploy --only "$ONLY" --project "$FIREBASE_PROJECT" --non-interactive --force
-          rm -f "$RUNNER_TEMP/sa.json"
+          npx wrangler deploy --config wrangler.deploy.jsonc --secrets-file .wrangler/deploy-secrets.json
+          rm -f .wrangler/deploy-secrets.json
 
       # ───── GitHub Pages (dočasný náhled) ─────
       - name: CNAME pro vlastní doménu

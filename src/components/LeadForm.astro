@@ -7,7 +7,7 @@ import Icon from './Icon.astro';
 
 interface Props { citySlug?: string; serviceSlug?: string; id?: string }
 const { citySlug = '', serviceSlug = '', id = 'poptavka-form' } = Astro.props;
-import { photosEnabled } from '@/scripts/leads';
+const turnstileKey = import.meta.env.PUBLIC_LEADS_API ? import.meta.env.PUBLIC_TURNSTILE_SITE_KEY : '';
 ---
 <form id={id} class="lead-form rounded-[2rem] border border-ink bg-paper p-6 shadow-[8px_8px_0_0_#0a0a0a] sm:p-10" novalidate data-lead-form>
   <div class="mb-8 flex items-center gap-3" aria-hidden="true">
@@ -75,7 +75,6 @@ import { photosEnabled } from '@/scripts/leads';
         <label class="chip justify-center"><input type="radio" name="valuables" value="nevim" checked />Nevím</label>
       </div>
     </fieldset>
-    {photosEnabled ? (
     <div>
       <span class="label">Fotky (výrazně zpřesní cenu)</span>
       <label class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ash px-4 py-8 text-center transition hover:border-ink" data-drop>
@@ -86,13 +85,6 @@ import { photosEnabled } from '@/scripts/leads';
       </label>
       <ul class="mt-3 grid grid-cols-5 gap-2" data-previews></ul>
     </div>
-    ) : (
-    <p class="rounded-xl bg-smoke p-4 text-[15px]">
-      <strong>Fotky výrazně zpřesní cenu.</strong> Po odeslání nám je prosím pošlete na
-      <a href={site.whatsapp} class="font-semibold underline" rel="noopener">WhatsApp</a> nebo na
-      <a href={`mailto:${site.email}`} class="font-semibold underline">{site.email}</a>.
-    </p>
-    )}
     <div>
       <label class="label" for={`${id}-note`}>Poznámka</label>
       <textarea id={`${id}-note`} name="note" rows="3" class="field" placeholder="Např. co si chcete ponechat, přístup, parkování, termín…"></textarea>
@@ -141,6 +133,7 @@ import { photosEnabled } from '@/scripts/leads';
       <input type="checkbox" name="gdpr" required class="mt-0.5 h-5 w-5 accent-ink" />
       <span>Souhlasím se zpracováním osobních údajů za účelem vyřízení poptávky. <a href="/ochrana-osobnich-udaju/" class="underline">Více</a></span>
     </label>
+    {turnstileKey && <div class="cf-turnstile" data-sitekey={turnstileKey} data-language="cs" data-appearance="interaction-only"></div>}
   </fieldset>
 
   <p class="mt-6 hidden rounded-xl bg-smoke p-4 text-sm font-medium" role="alert" data-error></p>
@@ -154,6 +147,8 @@ import { photosEnabled } from '@/scripts/leads';
     Nezávazně a zdarma. Raději voláte? <a href={site.phoneHref} class="font-semibold text-ink underline">{site.phone}</a>
   </p>
 </form>
+
+{turnstileKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
 <script>
   import { initLeadForm } from '@/scripts/lead-form';

@@ -8,6 +8,7 @@ import { site } from '@/config/site';
     <span class="flex h-20 w-20 items-center justify-center rounded-full bg-ink text-paper"><Icon name="check" size={40} stroke={2.5} /></span>
     <h1 class="mt-8 text-4xl font-bold sm:text-5xl">Děkujeme<span data-name></span>!</h1>
     <p class="lead mt-5 max-w-xl">Poptávku jsme přijali. Do 24 hodin se vám ozveme s cenou a návrhem termínu. Pokud spěcháte, zavolejte nám.</p>
+    <p class="mt-3 text-sm text-stone" data-ref hidden>Číslo poptávky: <strong class="text-ink"></strong></p>
     <div class="mt-8 flex flex-wrap justify-center gap-3">
       <a href={site.phoneHref} class="btn-dark"><Icon name="phone" size={18} />{site.phone}</a>
       <a href="/druhy-zivot-veci/" class="btn-light">Co se stane s vašimi věcmi?</a>
@@ -17,5 +18,11 @@ import { site } from '@/config/site';
     const n = sessionStorage.getItem('v4u-lead-name');
     const el = document.querySelector('[data-name]');
     if (n && el) el.textContent = `, ${n}`;
+    const ref = sessionStorage.getItem('v4u-lead-ref');
+    const refEl = document.querySelector<HTMLElement>('[data-ref]');
+    if (ref && ref !== 'DEMO' && refEl) {
+      refEl.querySelector('strong')!.textContent = ref;
+      refEl.hidden = false;
+    }
   </script>
 </Base>

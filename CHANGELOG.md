@@ -2,7 +2,28 @@
 
 Všechny důležité změny webu. Verze podle [SemVer](https://semver.org/lang/cs/):
 **MAJOR**: zásadní přestavba · **MINOR**: nová funkce nebo sekce · **PATCH**: oprava a drobnost.
-Verze je v `package.json` a v patičce webu (`v1.2.0`). Volitelně ji lze označit v GitHub → Releases tagem `vX.Y.Z`.
+Verze je v `package.json` a v patičce webu (`v1.3.0`). Volitelně ji lze označit v GitHub → Releases tagem `vX.Y.Z`.
+
+## [1.3.0] – 2026-12-12
+
+### Změněno
+- **Hosting a databáze na Cloudflare místo Firebase.** Jeden Worker obsluhuje statický web (assets)
+  i API `/api/lead`. Poptávky se ukládají do **D1** (`vyklizeni4u-db`, EU).
+- Formulář posílá poptávku na `/api/lead` (multipart s fotkami zmenšenými na 1600 px).
+- Nahrávání fotek je zase vždy dostupné.
+- Stránka s poděkováním ukazuje číslo poptávky (`V4U-XXXXXX`).
+
+### Přidáno
+- E-mail o každé poptávce přes **Cloudflare Email Routing** (`send_email`), fotky v příloze, Reply-To na zákazníka.
+- Fotky do **R2** nebo **Cloudinary** (podepsaný upload z Workeru), volba proměnnou `PHOTO_STORAGE`.
+- Ochrana proti spamu: limit 5 odeslání/min z IP, kontrola původu, skryté pole, volitelně **Turnstile**.
+- `GET /api/status`: přehled zapnutých služeb pro kontrolu nastavení.
+- `public/_headers` (cache, bezpečnostní hlavičky), `wrangler.jsonc`, `scripts/wrangler-config.mjs`.
+- Skripty `npm run cf:dev`, `cf:types`; `npm run check` kontroluje i Worker.
+- Workflow nasazuje na Cloudflare (při `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`), jinak GitHub Pages.
+
+### Odstraněno
+- Firebase: `firebase.json`, `.firebaserc`, `firebase/` (pravidla, test), proměnné `PUBLIC_FIREBASE_*`.
 
 ## [1.2.0] – 2026-12-12
 
