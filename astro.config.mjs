@@ -14,7 +14,10 @@ import { fileURLToPath } from 'node:url';
 const SITE_URL = process.env.SITE_URL || 'https://vyklizeni4u.cz';
 const BASE_PATH = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
 
-/** Při nasazení do podsložky doplní BASE_PATH ke všem kořenovým odkazům v HTML. */
+/**
+ * Při nasazení do podsložky doplní BASE_PATH ke všem kořenovým odkazům v HTML.
+ * @returns {import('astro').AstroIntegration}
+ */
 function basePathLinks() {
   return {
     name: 'base-path-links',
@@ -23,6 +26,7 @@ function basePathLinks() {
         if (BASE_PATH === '/') return;
         const root = fileURLToPath(dir);
         const base = BASE_PATH.slice(0, -1); // /VKL4U
+        /** @param {string} d */
         const walk = async (d) => {
           for (const e of await readdir(d, { withFileTypes: true })) {
             const p = join(d, e.name);
