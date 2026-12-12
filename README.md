@@ -78,14 +78,24 @@ volitelně `PUBLIC_TURNSTILE_SITEKEY`.
 
 ## Nasazení na GitHub Pages
 
-1. Repo → **Settings → Pages → Source: GitHub Actions** (u soukromého repa je potřeba placený plán GitHub).
-2. **Settings → Secrets and variables → Actions → Variables**: nastavte proměnné z `.env.example`.
-3. Push do `main` spustí `.github/workflows/deploy.yml`.
-4. Vlastní doména: soubor `public/CNAME` už obsahuje `vyklizeni4u.cz`. U registrátora nastavte DNS:
+Push do větve `main` spustí `.github/workflows/deploy.yml`: instalace, kontrola typů, build a nasazení.
+
+1. Repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Pokud je výchozí větev jiná než `main`, přepněte ji v **Settings → General → Default branch** na `main`
+   (prostředí `github-pages` standardně povoluje nasazení jen z výchozí větve).
+3. Volitelně **Settings → Secrets and variables → Actions → Variables** (viz `.env.example`).
+4. Web poběží na **https://dohnos.github.io/VKL4U/**. Odkazy se při buildu automaticky doplní o `/VKL4U/`.
+
+### Vlastní doména (až bude DNS připravené)
+1. Přidejte Actions variable `CUSTOM_DOMAIN=vyklizeni4u.cz` (workflow pak vytvoří `CNAME` a web poběží v kořeni domény).
+2. U registrátora nastavte DNS:
    - `A` záznamy pro `vyklizeni4u.cz`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - `CNAME` pro `www` → `<uživatel>.github.io`
-   - v Settings → Pages zapněte **Enforce HTTPS**.
-5. Doménu `vyklizim4u.cz` přesměrujte (301) na `vyklizeni4u.cz` u registrátora.
+   - `CNAME` pro `www` → `dohnos.github.io`
+3. **Settings → Pages → Custom domain** = `vyklizeni4u.cz` a zapněte **Enforce HTTPS**.
+4. Doménu `vyklizim4u.cz` přesměrujte (301) na `vyklizeni4u.cz` u registrátora.
+
+Canonical URL a sitemap vždy míří na `https://vyklizeni4u.cz`, takže se dočasná adresa na github.io neindexuje
+jako duplicita (a do spuštění má web stejně `noindex`).
 
 ## SEO – co je hotové
 

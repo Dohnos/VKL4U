@@ -3,7 +3,7 @@ import '@/styles/fonts.css';
 import '@/styles/global.css';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import groteskLatin from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
-import { site, launched } from '@/config/site';
+import { site, launched, stripBase } from '@/config/site';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import MobileBar from '@/components/MobileBar.astro';
@@ -22,7 +22,7 @@ interface Props {
 }
 
 const { title, description, crumbs, schema = [], noindex = false, ogImage = '/og-default.png', ogType = 'website' } = Astro.props;
-const canonical = new URL(Astro.url.pathname, site.url).href;
+const canonical = new URL(stripBase(Astro.url.pathname), site.url).href;
 const fullTitle = title.includes(site.brand) || title.length > 48 ? title : `${title} | ${site.brand}`;
 const robots = !launched || noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large';
 

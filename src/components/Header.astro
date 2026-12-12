@@ -1,8 +1,8 @@
 ---
-import { site, nav } from '@/config/site';
+import { site, nav, stripBase } from '@/config/site';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
-const path = Astro.url.pathname;
+const path = stripBase(Astro.url.pathname);
 ---
 <header class="sticky top-0 z-50 border-b border-ash/80 bg-paper/90 backdrop-blur-md">
   <div class="container-x flex h-16 items-center justify-between gap-4 lg:h-20">

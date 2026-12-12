@@ -1,4 +1,4 @@
-name: Deploy na GitHub Pages
+name: Sestavení a nasazení webu (GitHub Pages)
 
 on:
   push:
@@ -17,16 +17,37 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Vlastní doména (např. vyklizeni4u.cz) – nastavte v Settings → Secrets and variables → Actions → Variables.
+      # Bez ní se web nasadí na https://<uživatel>.github.io/<repo>/
+      CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run build
+
+      - name: Instalace závislostí
+        run: npm ci
+
+      - name: Adresa webu
+        run: |
+          if [ -n "$CUSTOM_DOMAIN" ]; then
+            echo "SITE_URL=https://$CUSTOM_DOMAIN" >> "$GITHUB_ENV"
+            echo "BASE_PATH=/" >> "$GITHUB_ENV"
+          else
+            echo "SITE_URL=https://${GITHUB_REPOSITORY_OWNER,,}.github.io" >> "$GITHUB_ENV"
+            echo "BASE_PATH=/${{ github.event.repository.name }}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Kontrola typů
+        run: npx astro check
+
+      - name: Build
+        run: npm run build
         env:
-          # Nastavte v Settings → Secrets and variables → Actions → Variables
           PUBLIC_SITE_LAUNCHED: ${{ vars.PUBLIC_SITE_LAUNCHED }}
           PUBLIC_LEADS_PROVIDER: ${{ vars.PUBLIC_LEADS_PROVIDER }}
           PUBLIC_FIREBASE_API_KEY: ${{ vars.PUBLIC_FIREBASE_API_KEY }}
@@ -36,6 +57,11 @@ jobs:
           PUBLIC_TURNSTILE_SITEKEY: ${{ vars.PUBLIC_TURNSTILE_SITEKEY }}
           PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
           PUBLIC_SKLIK_RETARGETING_ID: ${{ vars.PUBLIC_SKLIK_RETARGETING_ID }}
+
+      - name: CNAME pro vlastní doménu
+        if: env.CUSTOM_DOMAIN != ''
+        run: echo "$CUSTOM_DOMAIN" > dist/CNAME
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

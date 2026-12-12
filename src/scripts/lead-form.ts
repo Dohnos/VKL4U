@@ -1,4 +1,5 @@
 import { submitLead, type Lead } from './leads';
+import { withBase } from '@/config/site';
 
 const uid = () =>
   (crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`).replace(/[^a-z0-9-]/gi, '');
@@ -135,7 +136,7 @@ export function initLeadForm(form: HTMLFormElement) {
       await submitLead(lead, files, String(fd.get('cf-turnstile-response') ?? ''));
       (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'generate_lead', { service: lead.service, city: lead.city });
       sessionStorage.setItem('v4u-lead-name', lead.name.split(' ')[0]);
-      location.href = '/dekujeme/';
+      location.href = withBase('/dekujeme/');
     } catch (ex) {
       console.error(ex);
       submit.disabled = false;

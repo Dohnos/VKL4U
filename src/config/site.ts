@@ -51,3 +51,8 @@ export const nav = [
   { href: '/lokality/', label: 'Lokality' },
   { href: '/radce/', label: 'Rádce' },
 ] as const;
+
+/** Kořen webu bez koncového lomítka ('' nebo '/VKL4U') – pro nasazení do podsložky na GitHub Pages. */
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+export const withBase = (path: string) => `${BASE}${path}`;
+export const stripBase = (pathname: string) => (BASE && pathname.startsWith(BASE) ? pathname.slice(BASE.length) || '/' : pathname);
