@@ -1,0 +1,31 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import { site } from '@/config/site';
+---
+<Base
+  title="Kontakt – vyklízení Olomouc a Morava"
+  description={`Kontakt na ${site.brand}: telefon ${site.phone}, WhatsApp, e-mail. Základna Olomouc, vyklízíme na celé Moravě.`}
+  crumbs={[{ name: 'Kontakt' }]}
+>
+  <section class="container-x grid gap-12 pb-24 pt-8 lg:grid-cols-[1fr_1.3fr]">
+    <div>
+      <p class="eyebrow">Kontakt</p>
+      <h1 class="mt-4 text-4xl font-bold sm:text-5xl">Ozvěte se nám</h1>
+      <p class="lead mt-5">Nejrychleji to vyřešíme po telefonu nebo přes WhatsApp. Stačí poslat fotky.</p>
+      <ul class="mt-10 space-y-5 text-lg">
+        <li><a href={site.phoneHref} class="flex items-center gap-4 font-semibold"><span class="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-paper"><Icon name="phone" /></span>{site.phone}</a></li>
+        <li><a href={site.whatsapp} class="flex items-center gap-4" rel="noopener"><span class="flex h-12 w-12 items-center justify-center rounded-full border border-ink"><Icon name="whatsapp" /></span>WhatsApp</a></li>
+        <li><a href={`mailto:${site.email}`} class="flex items-center gap-4"><span class="flex h-12 w-12 items-center justify-center rounded-full border border-ink"><Icon name="mail" /></span>{site.email}</a></li>
+        <li class="flex items-center gap-4"><span class="flex h-12 w-12 items-center justify-center rounded-full border border-ink"><Icon name="clock" /></span>{site.openingHours}</li>
+      </ul>
+      <address class="mt-10 rounded-2xl bg-smoke p-6 not-italic text-[15px] leading-relaxed">
+        <strong class="text-base">{site.company}</strong><br />
+        {site.address.street}<br />{site.address.zip} {site.address.city}<br />
+        IČO: {site.ico} · DIČ: {site.dic}
+      </address>
+    </div>
+    <LeadForm />
+  </section>
+</Base>

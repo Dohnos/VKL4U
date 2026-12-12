@@ -1,0 +1,375 @@
+import type { RegionKey } from './regions';
+
+export interface City {
+  slug: string; // olomouc → /vyklizeni-olomouc/
+  name: string; // Olomouc
+  locative: string; // v Olomouci
+  genitive: string; // Olomouce (okolí Olomouce)
+  region: RegionKey;
+  population: number; // přibližně
+  km: number; // přibližná vzdálenost po silnici z Olomouce
+  minutes: number; // přibližná doba jízdy z Olomouce
+  parts: string[]; // městské části / čtvrti
+  nearby: string[]; // obce v okolí
+  housing: string; // unikátní popis zástavby a typických zakázek
+  tip: string; // unikátní lokální tip
+  top?: boolean; // větší města – výraznější prolinkování
+}
+
+export const cities: City[] = [
+  // ───────────── Olomoucký kraj ─────────────
+  {
+    slug: 'olomouc', name: 'Olomouc', locative: 'v Olomouci', genitive: 'Olomouce', region: 'olomoucky',
+    population: 102000, km: 0, minutes: 15, top: true,
+    parts: ['Nová Ulice', 'Neředín', 'Lazce', 'Hodolany', 'Řepčín', 'Nové Sady', 'Slavonín', 'Holice', 'Chválkovice', 'Hejčín', 'Povel', 'Černovír', 'Svatý Kopeček'],
+    nearby: ['Velká Bystřice', 'Bohuňovice', 'Hlubočky', 'Hněvotín', 'Křelov-Břuchotín', 'Grygov', 'Těšetice', 'Velký Týnec', 'Dolany', 'Samotišky'],
+    housing: 'V Olomouci vyklízíme nejčastěji byty v činžovních domech v centru a v Hodolanech, kde chybí výtah a schodiště jsou úzká, a panelové byty na Nové Ulici, v Neředíně a na Povelu. Stále častější jsou i pozůstalosti v rodinných domech ve Slavoníně, Holici a Chválkovicích.',
+    tip: 'Olomouc je naše základna, takže tady jsme nejrychlejší. Na obhlídku často dorazíme ještě týž den a doprava po Olomouci a okolí je zdarma.',
+  },
+  {
+    slug: 'prostejov', name: 'Prostějov', locative: 'v Prostějově', genitive: 'Prostějova', region: 'olomoucky',
+    population: 43000, km: 20, minutes: 25, top: true,
+    parts: ['centrum', 'Krasice', 'Domamyslice', 'Čechovice', 'Vrahovice', 'Žešov', 'Čechůvky', 'Hloučela'],
+    nearby: ['Kostelec na Hané', 'Smržice', 'Plumlov', 'Určice', 'Mostkovice', 'Němčice nad Hanou', 'Držovice', 'Kralice na Hané'],
+    housing: 'Prostějov má kombinaci starších městských domů v centru, panelových sídlišť (Hloučela, Šárka, Svobodova) a rodinných domů v Krasicích, Domamyslicích a Vrahovicích. Častou zakázkou je vyklizení domu po prarodičích s dílnou, půdou a kůlnou.',
+    tip: 'Prostějov je proslavený oděvní tradicí, takže v pozůstalostech často najdeme šicí stroje, látky a retro oděvy. Ty mají sběratele a švadlenky, které je rády využijí.',
+  },
+  {
+    slug: 'prerov', name: 'Přerov', locative: 'v Přerově', genitive: 'Přerova', region: 'olomoucky',
+    population: 41000, km: 25, minutes: 30, top: true,
+    parts: ['centrum', 'Předmostí', 'Lověšice', 'Kozlovice', 'Dluhonice', 'Henčlov', 'Žeravice', 'Vinary', 'Újezdec'],
+    nearby: ['Prosenice', 'Osek nad Bečvou', 'Tovačov', 'Brodek u Přerova', 'Dřevohostice', 'Beňov', 'Horní Moštěnice'],
+    housing: 'V Přerově vyklízíme byty na sídlištích Budovatelů, Kopaniny a Předmostí, ale i starší domy v centru a rodinné domy v Lověšicích nebo Kozlovicích. Častá je kombinace bytu se sklepem a kójí plnou věcí z celého života.',
+    tip: 'Přerov má bohatou průmyslovou a vojenskou historii, takže se v domácnostech často objeví retro elektronika, optika a technické předměty, o které je mezi sběrateli zájem.',
+  },
+  {
+    slug: 'sumperk', name: 'Šumperk', locative: 'v Šumperku', genitive: 'Šumperka', region: 'olomoucky',
+    population: 25000, km: 50, minutes: 45, top: true,
+    parts: ['centrum', 'Temenice', 'Horní Temenice', 'Dolní Temenice', 'sídliště Prievidzská', 'Luční'],
+    nearby: ['Bludov', 'Rapotín', 'Velké Losiny', 'Loučná nad Desnou', 'Bohdíkov', 'Hanušovice', 'Vikýřovice', 'Libina', 'Postřelmov'],
+    housing: 'Šumperk je „malá Vídeň“ s vilami a měšťanskými domy, kde se vyklízí velké byty s vysokými stropy. V okolí, ve Velkých Losinách nebo Loučné nad Desnou, často vyklízíme chalupy a horské domy s půdami a stodolami.',
+    tip: 'U horských chalup bereme v úvahu horší přístup a zimní podmínky. Nejlepší termíny na vyklizení chalupy v Jeseníkách jsou od jara do podzimu.',
+  },
+  {
+    slug: 'jesenik', name: 'Jeseník', locative: 'v Jeseníku', genitive: 'Jeseníku', region: 'olomoucky',
+    population: 10500, km: 85, minutes: 95,
+    parts: ['centrum', 'Bukovice', 'Dětřichov', 'Seč', 'sídliště Dukelská'],
+    nearby: ['Lipová-lázně', 'Mikulovice', 'Zlaté Hory', 'Javorník', 'Česká Ves', 'Bělá pod Pradědem', 'Vidnava', 'Písečná'],
+    housing: 'Na Jesenicku vyklízíme hlavně horské chalupy, rekreační objekty a rodinné domy, ale i byty na jesenických sídlištích. Přístup bývá náročnější, a proto zakázku plánujeme pečlivě dopředu a často ji spojíme s dalšími v okolí.',
+    tip: 'Ve starých jesenických domech, po předválečných a poválečných obyvatelích, se dodnes objevují zajímavé starožitnosti, sklo a porcelán. Nic takového nevyhazujeme, dostane to druhý život.',
+  },
+  {
+    slug: 'hranice', name: 'Hranice', locative: 'v Hranicích', genitive: 'Hranic', region: 'olomoucky',
+    population: 18000, km: 40, minutes: 35, top: true,
+    parts: ['centrum', 'Drahotuše', 'Velká', 'Slavíč', 'Lhotka', 'Rybáře', 'Valšovice', 'Uhřínov'],
+    nearby: ['Teplice nad Bečvou', 'Potštát', 'Bělotín', 'Černotín', 'Ústí', 'Polom', 'Opatovice', 'Hustopeče nad Bečvou'],
+    housing: 'V Hranicích na Moravě vyklízíme byty na sídlištích i v centru u zámku a rodinné domy v Drahotuších a okolních obcích. Častou zakázkou je vyklizení domu po předcích s velkou půdou.',
+    tip: 'Hranice jsou dobře dostupné po D1, takže sem jezdíme bez komplikací a zakázky často spojujeme s Lipníkem nad Bečvou.',
+  },
+  {
+    slug: 'zabreh', name: 'Zábřeh', locative: 'v Zábřehu', genitive: 'Zábřehu', region: 'olomoucky',
+    population: 13000, km: 45, minutes: 40,
+    parts: ['centrum', 'Václavov', 'Pivonín', 'Skalička', 'Ráječek', 'Zábřeh-sever'],
+    nearby: ['Postřelmov', 'Leština', 'Hoštejn', 'Štíty', 'Rovensko', 'Dubicko', 'Lukavice', 'Jedlí'],
+    housing: 'Zábřeh má staré centrum s měšťanskými domy, panelová sídliště a hodně rodinných domů. Vyklízíme tu byty, domy, garáže i dílny po kutilech, které bývají plné nářadí.',
+    tip: 'Staré nářadí, hoblíky a dílenské vybavení z pozůstalostí v Zábřehu a okolí rádi předáme řemeslníkům a sběratelům. Nekončí ve šrotu.',
+  },
+  {
+    slug: 'sternberk', name: 'Šternberk', locative: 've Šternberku', genitive: 'Šternberka', region: 'olomoucky',
+    population: 13000, km: 17, minutes: 20,
+    parts: ['centrum', 'Dalov', 'Chabičov', 'Lhotka', 'Těšíkov', 'Krakořice'],
+    nearby: ['Moravský Beroun', 'Domašov u Šternberka', 'Hnojice', 'Babice', 'Mladějovice', 'Žerotín', 'Strukov'],
+    housing: 'Ve Šternberku vyklízíme byty v historickém centru pod hradem i na sídlištích a domy v okolních obcích. Je to kousek od Olomouce, takže sem jezdíme bez příplatku za dopravu.',
+    tip: 'Šternberk je známý hodinářskou tradicí. Staré hodiny, budíky a mechanismy z vyklízených domácností tu pravidelně najdou nové majitele.',
+  },
+  {
+    slug: 'unicov', name: 'Uničov', locative: 'v Uničově', genitive: 'Uničova', region: 'olomoucky',
+    population: 11000, km: 28, minutes: 30,
+    parts: ['centrum', 'Brníčko', 'Dolní Sukolom', 'Nová Dědina', 'Renoty', 'Benkov', 'Střelice', 'Horní Sukolom'],
+    nearby: ['Šumvald', 'Paseka', 'Troubelice', 'Medlov', 'Želechovice', 'Dlouhá Loučka', 'Uničov-Pňovice'],
+    housing: 'V Uničově převažují panelová sídliště z doby rozmachu strojírenských závodů a rodinné domy v okolních obcích. Vyklízíme byty, sklepy, garáže i celé domy.',
+    tip: 'Do Uničova jezdíme z Olomouce za půl hodiny. Zakázku tu zvládneme i v sobotu, aby pozůstalí nemuseli brát dovolenou.',
+  },
+  {
+    slug: 'litovel', name: 'Litovel', locative: 'v Litovli', genitive: 'Litovle', region: 'olomoucky',
+    population: 9600, km: 22, minutes: 25,
+    parts: ['centrum', 'Chudobín', 'Nasobůrky', 'Savín', 'Rozvadovice', 'Unčovice', 'Víska', 'Tři Dvory'],
+    nearby: ['Červenka', 'Náměšť na Hané', 'Senice na Hané', 'Mladeč', 'Bílá Lhota', 'Pňovice', 'Haňovice', 'Měrotín'],
+    housing: 'V Litovli, „hanáckých Benátkách“, vyklízíme měšťanské domy v centru, byty na sídlištích a hanácké statky v okolí, často i se stodolou a půdou.',
+    tip: 'V hanáckých statcích kolem Litovle se občas najde dobový selský nábytek, malované truhly a starý hospodářský nástroj. Takové věci zachraňujeme pro muzea a sběratele.',
+  },
+  {
+    slug: 'mohelnice', name: 'Mohelnice', locative: 'v Mohelnici', genitive: 'Mohelnice', region: 'olomoucky',
+    population: 9000, km: 35, minutes: 30,
+    parts: ['centrum', 'Studená Loučka', 'Křemačov', 'Řepová', 'Podolí', 'Petrov'],
+    nearby: ['Úsov', 'Loštice', 'Moravičany', 'Mírov', 'Líšnice', 'Třeština', 'Pavlov', 'Krchleby'],
+    housing: 'V Mohelnici a okolí vyklízíme byty, rodinné domy a chalupy. Díky dálnici D35 jsme tu rychle a zakázky často spojujeme se Zábřehem a Loštici.',
+    tip: 'Kolem Mohelnice je hodně rodinných domů s velkými zahradami. Umíme vyklidit i zahradní domky, kůlny a skleníky.',
+  },
+  {
+    slug: 'lipnik-nad-becvou', name: 'Lipník nad Bečvou', locative: 'v Lipníku nad Bečvou', genitive: 'Lipníku nad Bečvou', region: 'olomoucky',
+    population: 8000, km: 30, minutes: 25,
+    parts: ['centrum', 'Loučka', 'Podhoří', 'Trnávka', 'Radotín', 'Nové Dvory', 'Dolní Novosady'],
+    nearby: ['Osek nad Bečvou', 'Týn nad Bečvou', 'Hustopeče nad Bečvou', 'Dolní Újezd', 'Bohuslávky', 'Veselíčko', 'Jezernice'],
+    housing: 'V Lipníku nad Bečvou vyklízíme historické domy v centru, byty v panelových domech i rodinné domy v okolních obcích. Lipník leží u D1, takže dojezd je rychlý.',
+    tip: 'Zakázky v Lipníku spojujeme s Hranicemi a Přerovem. Díky tomu bývá termín rychlý a doprava levná.',
+  },
+  {
+    slug: 'konice', name: 'Konice', locative: 'v Konici', genitive: 'Konice', region: 'olomoucky',
+    population: 2800, km: 40, minutes: 40,
+    parts: ['centrum', 'Čunín', 'Nová Dědina', 'Ladín', 'Runářov', 'Středolesí'],
+    nearby: ['Jesenec', 'Bohuslavice', 'Hvozd', 'Brodek u Konice', 'Ochoz', 'Lipová', 'Stražisko', 'Ludmírov'],
+    housing: 'Na Konicku, na Drahanské vrchovině, vyklízíme především rodinné domy, statky a chalupy. Často jde o vyklizení po prarodičích, včetně stodol a půd.',
+    tip: 'Ve venkovských domech na Konicku bývá mnoho starého dřevěného nábytku a nádobí. Velkou část z toho zachráníme a předáme dál.',
+  },
+  {
+    slug: 'kojetin', name: 'Kojetín', locative: 'v Kojetíně', genitive: 'Kojetína', region: 'olomoucky',
+    population: 6000, km: 35, minutes: 35,
+    parts: ['centrum', 'Kovalovice', 'Popůvky', 'sídliště Sever'],
+    nearby: ['Tovačov', 'Chropyně', 'Uhřičice', 'Polkovice', 'Měrovice nad Hanou', 'Křenovice', 'Bezměrov', 'Lobodice'],
+    housing: 'V Kojetíně a okolí vyklízíme byty, rodinné domy a hanácké usedlosti. Často sem jezdíme spolu se zakázkami v Přerově a Kroměříži.',
+    tip: 'Hanácké domy kolem Kojetína mívají rozsáhlé sklepy a půdy. Počítáme s tím už při nacenění, takže cena se potom nemění.',
+  },
+
+  // ───────────── Jihomoravský kraj ─────────────
+  {
+    slug: 'brno', name: 'Brno', locative: 'v Brně', genitive: 'Brna', region: 'jihomoravsky',
+    population: 400000, km: 77, minutes: 60, top: true,
+    parts: ['Královo Pole', 'Žabovřesky', 'Bystrc', 'Líšeň', 'Bohunice', 'Starý Lískovec', 'Lesná', 'Řečkovice', 'Komín', 'Židenice', 'Černá Pole', 'Slatina', 'Kohoutovice', 'Vinohrady'],
+    nearby: ['Šlapanice', 'Modřice', 'Kuřim', 'Rosice', 'Rousínov', 'Tišnov', 'Židlochovice', 'Ivančice'],
+    housing: 'V Brně vyklízíme panelové byty v Bystrci, Líšni, Bohunicích či na Lesné, činžovní byty v centru, na Černých Polích a v Žabovřeskách i prvorepublikové vily. V centru řešíme parkování a zásobování, proto si vše zajistíme předem.',
+    tip: 'V Brně se díky velkému počtu studentů a sběratelů daří posílat dál hlavně knihy, gramofonové desky a retro nábytek. Brněnská antikvariáta a bazary jsou naši častí partneři.',
+  },
+  {
+    slug: 'vyskov', name: 'Vyškov', locative: 've Vyškově', genitive: 'Vyškova', region: 'jihomoravsky',
+    population: 22000, km: 50, minutes: 40,
+    parts: ['centrum', 'Dědice', 'Hamiltony', 'Nouzka', 'Pazderna', 'Křečkovice', 'Brňany', 'Rychtářov'],
+    nearby: ['Rousínov', 'Bučovice', 'Slavkov u Brna', 'Ivanovice na Hané', 'Drnovice', 'Pustiměř', 'Lysovice'],
+    housing: 'Vyškov leží přímo na D46 mezi Olomoucí a Brnem, takže sem jezdíme velmi často. Vyklízíme byty na sídlištích, domy v Dědicích a rodinné domy v okolních obcích.',
+    tip: 'Díky poloze na trase do Brna bývá termín ve Vyškově velmi rychlý, často do 2–3 dnů.',
+  },
+  {
+    slug: 'blansko', name: 'Blansko', locative: 'v Blansku', genitive: 'Blanska', region: 'jihomoravsky',
+    population: 20000, km: 75, minutes: 70,
+    parts: ['centrum', 'Dolní Lhota', 'Klepačov', 'Lažánky', 'Olešná', 'Těchov', 'Hořice', 'Sever'],
+    nearby: ['Adamov', 'Rájec-Jestřebí', 'Jedovnice', 'Sloup', 'Doubravice nad Svitavou', 'Spešov', 'Ostrov u Macochy'],
+    housing: 'V Blansku vyklízíme byty na sídlištích i domy v údolí Svitavy a chaty a chalupy v Moravském krasu. Přístup k chatám bývá složitější, s tím počítáme.',
+    tip: 'Blansko má slavnou železářskou tradici. Litinové předměty, staré nářadí a technické kuriozity tu často najdou nové majitele.',
+  },
+  {
+    slug: 'boskovice', name: 'Boskovice', locative: 'v Boskovicích', genitive: 'Boskovic', region: 'jihomoravsky',
+    population: 11000, km: 60, minutes: 60,
+    parts: ['centrum', 'Bačov', 'Hrádkov', 'Mladkov', 'Vratíkov', 'židovská čtvrť'],
+    nearby: ['Letovice', 'Kunštát', 'Velké Opatovice', 'Černá Hora', 'Knínice', 'Lysice', 'Skalice nad Svitavou'],
+    housing: 'V Boskovicích vyklízíme historické domy v centru, byty na sídlištích a venkovské domy na Boskovicku. Často jezdíme přes Konici a Jevíčko.',
+    tip: 'Na Boskovicku je tradice keramiky a hrnčířství. Stará keramika a džbány z pozůstalostí tu mají své sběratele.',
+  },
+  {
+    slug: 'hodonin', name: 'Hodonín', locative: 'v Hodoníně', genitive: 'Hodonína', region: 'jihomoravsky',
+    population: 24000, km: 110, minutes: 85,
+    parts: ['centrum', 'Pánov', 'Bažantnice', 'sídliště Jih', 'Hodonín-sever'],
+    nearby: ['Mikulčice', 'Rohatec', 'Lužice', 'Dubňany', 'Ratíškovice', 'Strážnice', 'Veselí nad Moravou', 'Čejč'],
+    housing: 'Na Hodonínsku vyklízíme byty na sídlištích i rodinné domy se sklepy a vinnými sklepy. Slovácké domy mívají dlouhé dvory a hospodářská stavení.',
+    tip: 'Ve vinařských domech na Hodonínsku se často vyklízejí i staré sudy, lisy a vinařské náčiní. To má zájemce a nevyhazujeme ho.',
+  },
+  {
+    slug: 'breclav', name: 'Břeclav', locative: 'v Břeclavi', genitive: 'Břeclavi', region: 'jihomoravsky',
+    population: 25000, km: 135, minutes: 95,
+    parts: ['centrum', 'Charvátská Nová Ves', 'Poštorná', 'Stará Břeclav', 'Na Valtické'],
+    nearby: ['Lednice', 'Valtice', 'Mikulov', 'Podivín', 'Hlohovec', 'Velké Bílovice', 'Lanžhot', 'Ladná'],
+    housing: 'V Břeclavi a okolí vyklízíme byty na sídlištích, rodinné domy a vinné sklepy v Lednicko-valtickém areálu. Delší zakázky plánujeme jako celodenní výjezd.',
+    tip: 'Do Břeclavi jezdíme v plánovaných termínech několikrát měsíčně. Když se přizpůsobíte našemu výjezdu, ušetříte na dopravě.',
+  },
+  {
+    slug: 'kyjov', name: 'Kyjov', locative: 'v Kyjově', genitive: 'Kyjova', region: 'jihomoravsky',
+    population: 10500, km: 95, minutes: 75,
+    parts: ['centrum', 'Bohuslavice', 'Boršov', 'Nětčice', 'Kyjov-Újezd'],
+    nearby: ['Bzenec', 'Ždánice', 'Svatobořice-Mistřín', 'Vlkoš', 'Vacenovice', 'Milotice', 'Dambořice'],
+    housing: 'Na Kyjovsku vyklízíme slovácké rodinné domy, sklepy a byty. V pozůstalostech se často objevují kroje, výšivky a lidová keramika.',
+    tip: 'Kroje a lidové výšivky z pozůstalostí předáváme souborům a sběratelům lidové kultury. Tradice tak žije dál.',
+  },
+  {
+    slug: 'znojmo', name: 'Znojmo', locative: 've Znojmě', genitive: 'Znojma', region: 'jihomoravsky',
+    population: 34000, km: 145, minutes: 105,
+    parts: ['centrum', 'Přímětice', 'Mramotice', 'Načeratice', 'Popice', 'Oblekovice', 'Derflice', 'Hradiště'],
+    nearby: ['Tasovice', 'Hodonice', 'Moravský Krumlov', 'Hrušovany nad Jevišovkou', 'Šatov', 'Vranov nad Dyjí', 'Únanov'],
+    housing: 'Ve Znojmě vyklízíme historické domy v centru s rozsáhlým podzemím a sklepy, byty na sídlištích i vinařské domy v okolí.',
+    tip: 'Do Znojma jezdíme v plánovaných termínech. Zakázku je dobré domluvit 1–2 týdny dopředu, cena dopravy je potom výrazně nižší.',
+  },
+  {
+    slug: 'kurim', name: 'Kuřim', locative: 'v Kuřimi', genitive: 'Kuřimi', region: 'jihomoravsky',
+    population: 11500, km: 85, minutes: 70,
+    parts: ['centrum', 'Podlesí', 'sídliště Díly za Sv. Janem', 'Na Královkách'],
+    nearby: ['Česká', 'Lipůvka', 'Moravské Knínice', 'Malhostovice', 'Veverská Bítýška', 'Lelekovice', 'Jinačovice'],
+    housing: 'V Kuřimi vyklízíme byty, rodinné domy a garáže. Kuřim je kousek od Brna, takže zakázky tu spojujeme s brněnskými.',
+    tip: 'Hodně rodinných domů v Kuřimi má dílny po strojařích z místních závodů. Staré nářadí a stroje předáváme dál.',
+  },
+  {
+    slug: 'tisnov', name: 'Tišnov', locative: 'v Tišnově', genitive: 'Tišnova', region: 'jihomoravsky',
+    population: 9500, km: 100, minutes: 80,
+    parts: ['centrum', 'Hajánky', 'Jamné', 'Pejškov', 'Hony'],
+    nearby: ['Předklášteří', 'Lomnice', 'Doubravník', 'Drásov', 'Deblín', 'Řikonín', 'Nedvědice'],
+    housing: 'Na Tišnovsku vyklízíme rodinné domy, chaty a chalupy v údolí Svratky i byty ve městě. U chat počítáme se svažitými pozemky a horším přístupem.',
+    tip: 'Chaty a chalupy v okolí Tišnova vyklízíme nejčastěji na jaře a na podzim, kdy se prodávají. Ozvěte se s předstihem.',
+  },
+
+  // ───────────── Zlínský kraj ─────────────
+  {
+    slug: 'zlin', name: 'Zlín', locative: 've Zlíně', genitive: 'Zlína', region: 'zlinsky',
+    population: 74000, km: 75, minutes: 65, top: true,
+    parts: ['centrum', 'Malenovice', 'Prštné', 'Louky', 'Jaroslavice', 'Kudlov', 'Příluky', 'Štípa', 'Mladcová', 'Jižní Svahy', 'Kostelec', 'Lužkovice', 'Velíková'],
+    nearby: ['Otrokovice', 'Vizovice', 'Fryšták', 'Slušovice', 'Napajedla', 'Želechovice nad Dřevnicí', 'Tečovice'],
+    housing: 'Ve Zlíně vyklízíme typické baťovské cihlové domky, panelové byty na Jižních Svazích a Podlesí i vily na Zálešné. Baťovské domky mají malé, ale plné půdy a sklepy.',
+    tip: 'Ve zlínských pozůstalostech se často najde baťovská obuv, dobové předměty značky Baťa a retro design. To vše má velký sběratelský potenciál a rádi tomu najdeme nový domov.',
+  },
+  {
+    slug: 'kromeriz', name: 'Kroměříž', locative: 'v Kroměříži', genitive: 'Kroměříže', region: 'zlinsky',
+    population: 28000, km: 45, minutes: 45, top: true,
+    parts: ['centrum', 'Hradisko', 'Bílany', 'Kotojedy', 'Postoupky', 'Těšnovice', 'Vážany', 'Zlámanka', 'Oskol'],
+    nearby: ['Hulín', 'Chropyně', 'Kvasice', 'Koryčany', 'Zdounky', 'Rataje', 'Jarohněvice', 'Morkovice-Slížany'],
+    housing: 'V Kroměříži vyklízíme byty v historickém centru, kde je potřeba řešit vjezd a parkování, panelové byty na Oskole a rodinné domy v okolí.',
+    tip: 'Kroměříž je z Olomouce kousek, takže sem jezdíme velmi často a termín bývá rychlý. Zakázky spojujeme s Hulínem a Holešovem.',
+  },
+  {
+    slug: 'uherske-hradiste', name: 'Uherské Hradiště', locative: 'v Uherském Hradišti', genitive: 'Uherského Hradiště', region: 'zlinsky',
+    population: 25000, km: 90, minutes: 75, top: true,
+    parts: ['centrum', 'Mařatice', 'Sady', 'Jarošov', 'Vésky', 'Míkovice', 'Rybárny'],
+    nearby: ['Staré Město', 'Kunovice', 'Babice', 'Buchlovice', 'Ostrožská Nová Ves', 'Huštěnovice', 'Polešovice', 'Boršice'],
+    housing: 'Na Uherskohradišťsku vyklízíme slovácké rodinné domy se sklepy, byty na sídlištích v Mařaticích a historické domy v centru.',
+    tip: 'Slovácko je plné lidové tradice. Kroje, výšivky, keramika a vinařské náčiní z pozůstalostí tu nekončí v kontejneru.',
+  },
+  {
+    slug: 'uhersky-brod', name: 'Uherský Brod', locative: 'v Uherském Brodě', genitive: 'Uherského Brodu', region: 'zlinsky',
+    population: 16000, km: 105, minutes: 90,
+    parts: ['centrum', 'Havřice', 'Těšov', 'Újezdec', 'Neradice', 'Olšovec'],
+    nearby: ['Bojkovice', 'Nivnice', 'Dolní Němčí', 'Strání', 'Hradčovice', 'Bánov', 'Šumice'],
+    housing: 'V Uherském Brodě a okolí vyklízíme rodinné domy, byty i chalupy v Bílých Karpatech. Delší zakázky plánujeme jako celodenní výjezd.',
+    tip: 'Uherský Brod je spojený s Komenským a knižní tradicí. Staré knihy z místních domácností často posíláme do antikvariátů a knihoven.',
+  },
+  {
+    slug: 'vsetin', name: 'Vsetín', locative: 've Vsetíně', genitive: 'Vsetína', region: 'zlinsky',
+    population: 25000, km: 85, minutes: 75,
+    parts: ['centrum', 'Rokytnice', 'Jasenice', 'Bobrky', 'Trávníky', 'Ohrada', 'Sychrov', 'Rybníky'],
+    nearby: ['Ústí', 'Lhota u Vsetína', 'Jablůnka', 'Halenkov', 'Karolinka', 'Liptál', 'Huslenky', 'Nový Hrozenkov'],
+    housing: 'Na Vsetínsku vyklízíme byty na sídlištích, rodinné domy a valašské chalupy a roubenky v horách. U chalup počítáme se svahy a úzkými příjezdy.',
+    tip: 'Ve valašských chalupách se dodnes objevuje sklo z místních skláren a dřevěné lidové předměty. Takové kousky mají sběratele po celé republice.',
+  },
+  {
+    slug: 'valasske-mezirici', name: 'Valašské Meziříčí', locative: 've Valašském Meziříčí', genitive: 'Valašského Meziříčí', region: 'zlinsky',
+    population: 22000, km: 70, minutes: 55,
+    parts: ['centrum', 'Krásno nad Bečvou', 'Juřinka', 'Podlesí', 'Hrachovec', 'Bynina', 'Poličná', 'Křivé'],
+    nearby: ['Zubří', 'Kelč', 'Branky', 'Krhová', 'Lešná', 'Jarcová', 'Kateřinice'],
+    housing: 'Ve Valašském Meziříčí vyklízíme byty na sídlištích, domy v Krásně a rodinné domy a chalupy v okolí.',
+    tip: 'Valašské Meziříčí je známé sklářskou a gobelínovou tradicí. Staré sklo, vázy a ručně tkané textilie tu často najdou nové majitele.',
+  },
+  {
+    slug: 'roznov-pod-radhostem', name: 'Rožnov pod Radhoštěm', locative: 'v Rožnově pod Radhoštěm', genitive: 'Rožnova pod Radhoštěm', region: 'zlinsky',
+    population: 16000, km: 85, minutes: 70,
+    parts: ['centrum', 'Tylovice', 'Hážovice', 'Horní Paseky', 'Dolní Paseky', 'Koryčanské Paseky'],
+    nearby: ['Zubří', 'Dolní Bečva', 'Prostřední Bečva', 'Horní Bečva', 'Vigantice', 'Hutisko-Solanec', 'Vidče'],
+    housing: 'V Rožnově a okolí vyklízíme rodinné domy, roubenky a horské chalupy v Beskydech i byty na sídlištích.',
+    tip: 'Dřevěný nábytek a lidové předměty z valašských chalup v okolí Rožnova rádi předáváme dál, protože k nim mají vztah místní i sběratelé.',
+  },
+  {
+    slug: 'otrokovice', name: 'Otrokovice', locative: 'v Otrokovicích', genitive: 'Otrokovic', region: 'zlinsky',
+    population: 17000, km: 65, minutes: 55,
+    parts: ['centrum', 'Kvítkovice', 'Kučovaný', 'Bahňák', 'Baťov'],
+    nearby: ['Napajedla', 'Tlumačov', 'Sazovice', 'Halenkovice', 'Spytihněv', 'Pohořelice', 'Machová'],
+    housing: 'V Otrokovicích vyklízíme baťovské domky na Baťově, panelové byty a rodinné domy v Kvítkovicích a okolních obcích.',
+    tip: 'Otrokovice jsou na trase do Zlína, takže zakázky tu často spojujeme se zlínskými a termín bývá rychlý.',
+  },
+  {
+    slug: 'holesov', name: 'Holešov', locative: 'v Holešově', genitive: 'Holešova', region: 'zlinsky',
+    population: 11500, km: 55, minutes: 50,
+    parts: ['centrum', 'Všetuly', 'Dobrotice', 'Tučapy', 'Količín', 'Žopy', 'Třešť'],
+    nearby: ['Bystřice pod Hostýnem', 'Rymice', 'Prusinovice', 'Přílepy', 'Martinice', 'Ludslavice', 'Fryšták'],
+    housing: 'V Holešově vyklízíme byty v centru u zámku, panelové byty a rodinné domy ve Všetulích a okolních obcích pod Hostýnem.',
+    tip: 'Do Holešova se dostaneme z Olomouce za necelou hodinu. Zakázky tu spojujeme s Kroměříží a Bystřicí pod Hostýnem.',
+  },
+
+  // ───────────── Moravskoslezský kraj ─────────────
+  {
+    slug: 'ostrava', name: 'Ostrava', locative: 'v Ostravě', genitive: 'Ostravy', region: 'moravskoslezsky',
+    population: 284000, km: 95, minutes: 75, top: true,
+    parts: ['Poruba', 'Zábřeh', 'Hrabůvka', 'Výškovice', 'Dubina', 'Bělský Les', 'Mariánské Hory', 'Vítkovice', 'Přívoz', 'Slezská Ostrava', 'Moravská Ostrava', 'Svinov', 'Radvanice'],
+    nearby: ['Šenov', 'Klimkovice', 'Vřesina', 'Petřvald', 'Hlučín', 'Velká Polom', 'Stará Ves nad Ondřejnicí'],
+    housing: 'V Ostravě vyklízíme byty v sorelových domech v Porubě, panelové byty v Zábřehu, Hrabůvce a na Dubině, hornické kolonie ve Slezské Ostravě i činžovní domy v centru a v Přívoze.',
+    tip: 'V ostravských domácnostech často najdeme hornické a hutnické památky, staré lampy, odznaky, uniformy i retro nábytek z doby socialismu. Takové věci jsou mezi sběrateli velmi žádané.',
+  },
+  {
+    slug: 'havirov', name: 'Havířov', locative: 'v Havířově', genitive: 'Havířova', region: 'moravskoslezsky',
+    population: 70000, km: 110, minutes: 85, top: true,
+    parts: ['Město', 'Šumbark', 'Podlesí', 'Prostřední Suchá', 'Bludovice', 'Životice', 'Dolní Suchá', 'Datyně'],
+    nearby: ['Horní Suchá', 'Těrlicko', 'Šenov', 'Albrechtice', 'Horní Bludovice', 'Stonava'],
+    housing: 'Havířov je nejmladší české město, plné sorely a panelových sídlišť. Vyklízíme hlavně byty v sorelových a panelových domech, často po dlouholetých nájemnících a seniorech.',
+    tip: 'Havířovské byty bývají zařízené kompletním nábytkem z 60.–80. let. Retro skříně, křesla a lustry z té doby dnes zachraňujeme pro nové majitele.',
+  },
+  {
+    slug: 'karvina', name: 'Karviná', locative: 'v Karviné', genitive: 'Karviné', region: 'moravskoslezsky',
+    population: 50000, km: 120, minutes: 90,
+    parts: ['Ráj', 'Fryštát', 'Hranice', 'Mizerov', 'Nové Město', 'Darkov', 'Staré Město', 'Louky'],
+    nearby: ['Orlová', 'Petřvald', 'Stonava', 'Dětmarovice', 'Doubrava', 'Bohumín'],
+    housing: 'V Karviné vyklízíme byty na sídlištích Mizerov, Ráj a Hranice i rodinné domy ve Fryštátě. Často jde o vyklizení bytu po nájemníkovi nebo po zemřelém.',
+    tip: 'Zakázky v Karviné spojujeme s Havířovem a Orlovou, takže i tak daleko od Olomouce držíme rozumnou cenu dopravy.',
+  },
+  {
+    slug: 'frydek-mistek', name: 'Frýdek-Místek', locative: 've Frýdku-Místku', genitive: 'Frýdku-Místku', region: 'moravskoslezsky',
+    population: 54000, km: 100, minutes: 80, top: true,
+    parts: ['Frýdek', 'Místek', 'Lysůvky', 'Zelinkovice', 'Chlebovice', 'Lískovec', 'Skalice', 'Panské Nové Dvory'],
+    nearby: ['Baška', 'Palkovice', 'Paskov', 'Brušperk', 'Sviadnov', 'Dobrá', 'Raškovice', 'Frýdlant nad Ostravicí'],
+    housing: 'Ve Frýdku-Místku vyklízíme byty na sídlištích, rodinné domy a beskydské chaty a chalupy v okolí. U horských objektů plánujeme přístup a odvoz pečlivě dopředu.',
+    tip: 'Frýdek-Místek je brána do Beskyd. Vyklízení chat a chalup ve Frýdlantu, Ostravici nebo Čeladné kombinujeme s městskými zakázkami.',
+  },
+  {
+    slug: 'opava', name: 'Opava', locative: 'v Opavě', genitive: 'Opavy', region: 'moravskoslezsky',
+    population: 55000, km: 90, minutes: 80, top: true,
+    parts: ['centrum', 'Kateřinky', 'Kylešovice', 'Jaktař', 'Komárov', 'Vávrovice', 'Malé Hoštice', 'Suché Lazce', 'Předměstí'],
+    nearby: ['Hradec nad Moravicí', 'Kravaře', 'Vítkov', 'Velké Hoštice', 'Mokré Lazce', 'Dolní Benešov', 'Štěpánkovice'],
+    housing: 'V Opavě vyklízíme byty v historických domech v centru, panelové byty v Kateřinkách a Kylešovicích a rodinné domy na Opavsku a Hlučínsku.',
+    tip: 'V Opavě, historické metropoli Slezska, se v domácnostech často objevují starožitnosti a nábytek z období Rakouska-Uherska. Takové kusy rádi zachráníme.',
+  },
+  {
+    slug: 'novy-jicin', name: 'Nový Jičín', locative: 'v Novém Jičíně', genitive: 'Nového Jičína', region: 'moravskoslezsky',
+    population: 23000, km: 65, minutes: 50,
+    parts: ['centrum', 'Žilina', 'Kojetín', 'Loučka', 'Straník', 'Bludovice', 'Ženklava'],
+    nearby: ['Příbor', 'Kopřivnice', 'Studénka', 'Šenov u Nového Jičína', 'Fulnek', 'Bernartice nad Odrou', 'Hodslavice'],
+    housing: 'V Novém Jičíně vyklízíme byty v historickém centru s podloubím, panelové byty a rodinné domy v Žilině a okolí.',
+    tip: 'Nový Jičín je město klobouků. Dobové klobouky, krabice a pánská móda z pozůstalostí tu mají sběratelskou hodnotu.',
+  },
+  {
+    slug: 'trinec', name: 'Třinec', locative: 'v Třinci', genitive: 'Třince', region: 'moravskoslezsky',
+    population: 34000, km: 125, minutes: 95,
+    parts: ['Lyžbice', 'Konská', 'Kanada', 'Staré Město', 'Oldřichovice', 'Tyra', 'Guty', 'Lištná'],
+    nearby: ['Bystřice', 'Vendryně', 'Hrádek', 'Jablunkov', 'Nýdek', 'Smilovice', 'Ropice'],
+    housing: 'V Třinci vyklízíme byty na sídlištích Lyžbice a Sosna, rodinné domy a chalupy v Beskydech na Jablunkovsku.',
+    tip: 'Do Třince jezdíme v plánovaných termínech. Zakázky tu spojujeme s Českým Těšínem a Jablunkovem.',
+  },
+  {
+    slug: 'koprivnice', name: 'Kopřivnice', locative: 'v Kopřivnici', genitive: 'Kopřivnice', region: 'moravskoslezsky',
+    population: 21000, km: 80, minutes: 60,
+    parts: ['centrum', 'Lubina', 'Mniší', 'Větřkovice', 'sídliště Korníkov'],
+    nearby: ['Štramberk', 'Příbor', 'Závišice', 'Ženklava', 'Frenštát pod Radhoštěm', 'Tichá', 'Rybí'],
+    housing: 'V Kopřivnici vyklízíme panelové byty, rodinné domy a chaty v okolí Štramberku a Frenštátu.',
+    tip: 'Kopřivnice je město Tatry. Automobilové memorabilie, modely a dílenské vybavení z pozůstalostí tu mají sběratele.',
+  },
+  {
+    slug: 'bruntal', name: 'Bruntál', locative: 'v Bruntále', genitive: 'Bruntálu', region: 'moravskoslezsky',
+    population: 15500, km: 60, minutes: 60,
+    parts: ['centrum', 'Kunov', 'Mílov', 'Karlovec', 'sídliště Výšinka'],
+    nearby: ['Rýmařov', 'Vrbno pod Pradědem', 'Horní Benešov', 'Malá Morávka', 'Světlá Hora', 'Dlouhá Stráň', 'Moravský Beroun'],
+    housing: 'Na Bruntálsku vyklízíme byty na sídlištích, rodinné domy a horské chalupy v okolí Pradědu a Rýmařova.',
+    tip: 'Bruntál je z Olomouce přes Moravský Beroun dosažitelný za hodinu, takže zakázky tu zvládáme v jednom dni i s odvozem.',
+  },
+  {
+    slug: 'krnov', name: 'Krnov', locative: 'v Krnově', genitive: 'Krnova', region: 'moravskoslezsky',
+    population: 23000, km: 85, minutes: 80,
+    parts: ['centrum', 'Pod Cvilínem', 'Kostelec', 'Ježník', 'Chomýž', 'Červený Dvůr'],
+    nearby: ['Město Albrechtice', 'Brantice', 'Úvalno', 'Zátor', 'Osoblaha', 'Krasov', 'Býkov-Láryšov'],
+    housing: 'V Krnově vyklízíme byty v historických domech, panelové byty a rodinné domy na Krnovsku a Osoblažsku.',
+    tip: 'Krnov má varhanářskou a textilní tradici. Hudební nástroje, noty a staré látky z pozůstalostí tu předáváme dál.',
+  },
+];
+
+export const cityBySlug = (slug: string) => cities.find((c) => c.slug === slug);
+export const citiesInRegion = (key: RegionKey) => cities.filter((c) => c.region === key);
+export const cityUrl = (c: City) => `/vyklizeni-${c.slug}/`;

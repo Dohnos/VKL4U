@@ -1,0 +1,19 @@
+---
+import Base from '@/layouts/Base.astro';
+import RegionCities from '@/components/RegionCities.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { cities } from '@/data/cities';
+---
+<Base
+  title="Lokality – vyklízení na celé Moravě"
+  description={`Vyklízíme ve ${cities.length} městech na Moravě a v okolních obcích. Olomouc, Prostějov, Přerov, Brno, Zlín, Kroměříž, Ostrava, Opava a další.`}
+  crumbs={[{ name: 'Lokality' }]}
+>
+  <section class="container-x pb-20 pt-8">
+    <p class="eyebrow">Lokality</p>
+    <h1 class="mt-4 max-w-4xl text-4xl font-bold leading-[1.04] sm:text-5xl lg:text-6xl">Kde vyklízíme</h1>
+    <p class="lead mt-6 max-w-2xl">Základnu máme v Olomouci. Specializujeme se na Olomoucký kraj a pravidelně vyklízíme také ve Zlínském, Jihomoravském a Moravskoslezském kraji.</p>
+    <div class="mt-14"><RegionCities /></div>
+  </section>
+  <CtaBand />
+</Base>

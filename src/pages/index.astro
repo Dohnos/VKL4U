@@ -1,0 +1,141 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import Photo from '@/components/Photo.astro';
+import TrustBar from '@/components/TrustBar.astro';
+import ServiceGrid from '@/components/ServiceGrid.astro';
+import SecondLife from '@/components/SecondLife.astro';
+import Steps from '@/components/Steps.astro';
+import Reviews from '@/components/Reviews.astro';
+import FaqList from '@/components/FaqList.astro';
+import RegionCities from '@/components/RegionCities.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Calculator from '@/components/Calculator.astro';
+import { site } from '@/config/site';
+import { faqSchema } from '@/lib/schema';
+import type { Faq } from '@/data/services';
+
+const faq: Faq[] = [
+  { q: 'Kolik stojí vyklizení bytu?', a: 'Běžně zařízený byt 2+1 vyklidíme od 7 900 Kč včetně odvozu a likvidace, garsonku od 4 900 Kč. Orientační cenu si spočítáte v kalkulačce, přesnou a pevnou cenu pošleme do 24 hodin podle fotek.' },
+  { q: 'Co děláte se starožitnostmi, knihami a retro věcmi?', a: 'Dáváme jim druhý život. Předáváme je sběratelům, restaurátorům, antikvariátům, knihovnám, charitám a lidem, kterým udělají radost. Díky tomu nekončí na skládce a vy ušetříte na likvidaci.' },
+  { q: 'Kde působíte?', a: 'Základnu máme v Olomouci. Vyklízíme v celém Olomouckém, Zlínském, Jihomoravském a Moravskoslezském kraji, od Jeseníku po Břeclav a od Znojma po Třinec.' },
+  { q: 'Jak rychle můžete přijet?', a: 'V Olomouci a okolí často do 2–3 dnů, v ostatních krajích obvykle do týdne. Akutní případy řešíme individuálně.' },
+  { q: 'Musím být u vyklízení?', a: 'Nemusíte. Stačí předat klíče. Pošleme fotky průběhu i výsledku a osobní věci či dokumenty vám předáme.' },
+  { q: 'Vykupujete starožitnosti?', a: 'Nevykupujeme. Specializujeme se na vyklízení s odvozem: hodnotné věci předáme dál a jejich hodnotu promítneme do nižší ceny vyklizení.' },
+];
+---
+<Base
+  title="Vyklízení bytů a domů s odvozem starých věcí | Vyklizeni4U"
+  description="Vyklízení bytů, domů a pozůstalostí s odvozem starožitností, knih, retro věcí a krámů. Věcem dáme druhý život. Olomouc, Brno, Zlín, Ostrava. Cena do 24 h zdarma."
+  schema={[faqSchema(faq), { '@type': 'WebSite', name: site.brand, url: site.url, inLanguage: 'cs' }]}
+>
+  <!-- HERO -->
+  <section class="relative overflow-hidden">
+    <div class="dots absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" aria-hidden="true"></div>
+    <div class="container-x relative grid gap-12 pb-16 pt-10 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-16 lg:pb-24 lg:pt-16">
+      <div>
+        <p class="eyebrow">Olomouc · Brno · Zlín · Ostrava</p>
+        <h1 class="mt-5 text-[2.6rem] font-bold leading-[1.02] sm:text-6xl lg:text-[4.4rem]">
+          Vyklízení bytů a domů. <span class="text-stone">Věcem dáme</span> druhý život.
+        </h1>
+        <p class="lead mt-6 max-w-xl">
+          Vyklidíme byt, dům, pozůstalost, sklep i garáž a odvezeme <strong class="text-ink">starožitnosti, knihy, retro věci a staré krámy</strong>.
+          Co ještě může sloužit, udělá radost někomu dalšímu. Celá Morava, základna Olomouc.
+        </p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href="/poptavka/" class="btn-dark !px-7 !py-4 text-base">Poslat fotky a získat cenu <Icon name="arrow" size={18} /></a>
+          <a href="/cenik/#kalkulacka" class="btn-light !px-7 !py-4 text-base"><Icon name="calc" size={18} /> Spočítat cenu</a>
+        </div>
+        <dl class="mt-10 flex flex-wrap gap-x-10 gap-y-4">
+          <div><dt class="text-sm text-stone">zakázek</dt><dd class="font-display text-3xl font-bold">{site.stats.jobs}</dd></div>
+          <div><dt class="text-sm text-stone">věcí zachráněno</dt><dd class="font-display text-3xl font-bold">{site.stats.rescuedItems}</dd></div>
+          <div><dt class="text-sm text-stone">průměrné hodnocení</dt><dd class="font-display text-3xl font-bold">{site.stats.rating}<span class="text-lg text-stone">/5</span></dd></div>
+        </dl>
+      </div>
+      <div class="relative">
+        <div class="aspect-[4/3] overflow-hidden rounded-[2rem] border border-ink shadow-[10px_10px_0_0_#0a0a0a]">
+          <Photo name="hero" alt="Vyklízení bytu – vynášení retro křesla, lampy a krabic s věcmi" priority />
+        </div>
+        <div class="absolute -bottom-6 left-4 right-4 flex items-center gap-4 rounded-2xl border border-ink bg-paper p-4 sm:left-auto sm:right-[-1rem] sm:w-72">
+          <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-paper"><Icon name="clock" /></span>
+          <p class="text-sm leading-snug"><strong class="block text-base">Cena do 24 hodin</strong>stačí poslat pár fotek</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <TrustBar />
+
+  <!-- SLUŽBY -->
+  <section class="container-x py-20 lg:py-28">
+    <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Služby</p>
+        <h2 class="h-section mt-4">Vyklidíme cokoliv. Od sklepní kóje po celý dům.</h2>
+      </div>
+      <p class="lead max-w-md">Vyneseme, roztřídíme, odvezeme a uklidíme. Vy se nemusíte o nic starat, ani být na místě.</p>
+    </div>
+    <div class="mt-12"><ServiceGrid /></div>
+  </section>
+
+  <SecondLife />
+
+  <!-- JAK TO FUNGUJE -->
+  <section class="container-x py-20 lg:py-28">
+    <div class="max-w-2xl">
+      <p class="eyebrow">Jak to funguje</p>
+      <h2 class="h-section mt-4">Čtyři kroky a máte hotovo</h2>
+    </div>
+    <div class="mt-12"><Steps /></div>
+  </section>
+
+  <!-- KALKULAČKA -->
+  <section class="bg-smoke py-20 lg:py-28" id="kalkulacka">
+    <div class="container-x">
+      <div class="mb-12 max-w-2xl">
+        <p class="eyebrow">Kalkulačka</p>
+        <h2 class="h-section mt-4">Kolik stojí vyklizení? Spočítejte si to.</h2>
+        <p class="lead mt-4">Orientační cena za pár vteřin. Přesnou a pevnou cenu pošleme zdarma podle fotek.</p>
+      </div>
+      <Calculator />
+    </div>
+  </section>
+
+  <!-- RECENZE -->
+  <section class="container-x py-20 lg:py-28">
+    <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+      <div>
+        <p class="eyebrow">Reference</p>
+        <h2 class="h-section mt-4">Co o nás říkají zákazníci</h2>
+      </div>
+      <a href="/reference/" class="btn-light">Všechny reference <Icon name="arrow" size={18} /></a>
+    </div>
+    <div class="mt-12"><Reviews /></div>
+  </section>
+
+  <!-- LOKALITY -->
+  <section class="border-t border-ash bg-paper py-20 lg:py-28">
+    <div class="container-x">
+      <div class="mb-12 grid gap-6 lg:grid-cols-2 lg:items-end">
+        <div>
+          <p class="eyebrow">Kde vyklízíme</p>
+          <h2 class="h-section mt-4">Celá Morava. Domov máme v Olomouci.</h2>
+        </div>
+        <p class="lead">Olomoucký kraj je naše specializace. Pravidelně jezdíme také do Zlínského, Jihomoravského a Moravskoslezského kraje. Vyberte své město.</p>
+      </div>
+      <RegionCities />
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="container-x grid gap-12 py-20 lg:grid-cols-[1fr_1.6fr] lg:py-28">
+    <div>
+      <p class="eyebrow">Časté dotazy</p>
+      <h2 class="h-section mt-4">Na co se nás ptáte</h2>
+      <p class="lead mt-4">Nenašli jste odpověď? Zavolejte nám na <a href={site.phoneHref} class="font-semibold text-ink underline">{site.phone}</a>.</p>
+    </div>
+    <FaqList items={faq} />
+  </section>
+
+  <CtaBand />
+</Base>

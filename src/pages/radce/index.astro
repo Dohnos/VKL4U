@@ -1,0 +1,33 @@
+---
+import Base from '@/layouts/Base.astro';
+import Photo from '@/components/Photo.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('radce')).sort((a, b) => +b.data.date - +a.data.date);
+---
+<Base
+  title="Rádce – vyklízení, pozůstalosti, odvoz starých věcí"
+  description="Praktické rady k vyklízení bytů a domů, pozůstalostem, cenám a tomu, kam se starými knihami, starožitnostmi a retro věcmi."
+  crumbs={[{ name: 'Rádce' }]}
+>
+  <section class="container-x pb-20 pt-8">
+    <p class="eyebrow">Rádce</p>
+    <h1 class="mt-4 text-4xl font-bold sm:text-5xl lg:text-6xl">Rady k vyklízení</h1>
+    <ul class="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {posts.map((p) => (
+        <li>
+          <a href={`/radce/${p.id}/`} class="card card-hover group flex h-full flex-col !p-0 overflow-hidden">
+            <div class="aspect-[16/10] overflow-hidden border-b border-ash"><Photo name={p.data.photo} alt={p.data.h1} sizes="(min-width:1024px) 33vw, 100vw" /></div>
+            <div class="flex flex-1 flex-col p-6">
+              <time class="text-sm text-stone" datetime={p.data.date.toISOString()}>{p.data.date.toLocaleDateString('cs-CZ')}</time>
+              <h2 class="mt-2 text-xl font-bold leading-tight">{p.data.h1}</h2>
+              <p class="mt-3 flex-1 text-[15px] text-graphite">{p.data.perex}</p>
+              <span class="mt-5 text-sm font-semibold">Číst článek →</span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <CtaBand />
+</Base>

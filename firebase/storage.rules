@@ -1,0 +1,12 @@
+rules_version = '2';
+// Fotky k poptávkám: jen nahrát (max 5 MB, obrázky), číst smí jen admin.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /leads/{leadId}/{fileName} {
+      allow read: if request.auth != null && request.auth.token.admin == true;
+      allow create: if request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*')
+        && fileName.matches('foto-[0-9]+\\.jpg');
+    }
+  }
+}

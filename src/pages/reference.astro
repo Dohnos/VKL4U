@@ -1,0 +1,19 @@
+---
+import Base from '@/layouts/Base.astro';
+import Reviews from '@/components/Reviews.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { site } from '@/config/site';
+---
+<Base
+  title="Reference a recenze – vyklízení bytů a domů"
+  description="Co o nás říkají zákazníci z Olomouce, Prostějova, Brna, Zlína a Ostravy. Reference na vyklízení bytů, domů, pozůstalostí a odvoz starožitností."
+  crumbs={[{ name: 'Reference' }]}
+>
+  <section class="container-x pb-20 pt-8">
+    <p class="eyebrow">Reference</p>
+    <h1 class="mt-4 text-4xl font-bold sm:text-5xl lg:text-6xl">Zákazníci o nás</h1>
+    <p class="lead mt-6 max-w-2xl">Průměrné hodnocení {site.stats.rating}/5 z více než {site.stats.jobs} zakázek. Děkujeme za důvěru.</p>
+    <div class="mt-14"><Reviews limit={99} /></div>
+  </section>
+  <CtaBand />
+</Base>

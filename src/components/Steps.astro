@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+const steps = [
+  { icon: 'camera', title: 'Pošlete fotky', text: 'Vyplňte poptávku nebo pošlete fotky na WhatsApp. Stačí pár snímků každé místnosti.' },
+  { icon: 'calc', title: 'Dostanete pevnou cenu', text: 'Do 24 hodin pošleme cenu zdarma a nezávazně. Když je potřeba, přijedeme na obhlídku.' },
+  { icon: 'truck', title: 'Vyklidíme a odvezeme', text: 'V domluvený den přijedeme, vyneseme, roztřídíme a odvezeme. Nemusíte být přítomni.' },
+  { icon: 'sparkle', title: 'Předáme čisté prostory', text: 'Zameteno, uklizeno, s fotkami. Osobní věci a dokumenty vám předáme.' },
+] as const;
+---
+<ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  {steps.map((s, i) => (
+    <li class="card relative">
+      <span class="absolute right-6 top-5 font-display text-5xl font-bold text-ash before:content-[attr(data-n)]" data-n={`0${i + 1}`} aria-hidden="true"></span>
+      <Icon name={s.icon} size={28} />
+      <h3 class="mt-6 text-xl font-bold">{s.title}</h3>
+      <p class="mt-2 text-[15px] text-graphite">{s.text}</p>
+    </li>
+  ))}
+</ol>

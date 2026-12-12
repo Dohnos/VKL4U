@@ -1,0 +1,88 @@
+---
+import '@/styles/fonts.css';
+import '@/styles/global.css';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import groteskLatin from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import { site, launched } from '@/config/site';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import MobileBar from '@/components/MobileBar.astro';
+import Consent from '@/components/Consent.astro';
+import Breadcrumbs, { type Crumb } from '@/components/Breadcrumbs.astro';
+import { businessSchema } from '@/lib/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  crumbs?: Crumb[];
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+}
+
+const { title, description, crumbs, schema = [], noindex = false, ogImage = '/og-default.png', ogType = 'website' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const fullTitle = title.includes(site.brand) || title.length > 48 ? title : `${title} | ${site.brand}`;
+const robots = !launched || noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large';
+
+const graph = [businessSchema(), ...schema];
+if (crumbs?.length) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Úvod', href: '/' }, ...crumbs].map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.name,
+      ...(c.href ? { item: new URL(c.href, site.url).href } : {}),
+    })),
+  });
+}
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <link rel="canonical" href={canonical} />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={groteskLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:site_name" content={site.brand} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(ogImage, site.url).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="geo.region" content="CZ-71" />
+    <meta name="geo.placename" content="Olomouc" />
+    <meta name="geo.position" content={`${site.geo.lat};${site.geo.lng}`} />
+
+    <script type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body class="min-h-dvh flex flex-col">
+    <a href="#obsah" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">Přeskočit na obsah</a>
+    <Header />
+    <main id="obsah" class="flex-1">
+      {crumbs?.length ? <Breadcrumbs crumbs={crumbs} /> : null}
+      <slot />
+    </main>
+    <Footer />
+    <MobileBar />
+    <Consent />
+  </body>
+</html>

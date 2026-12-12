@@ -1,0 +1,130 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import Photo from '@/components/Photo.astro';
+import ServiceGrid from '@/components/ServiceGrid.astro';
+import SecondLife from '@/components/SecondLife.astro';
+import Steps from '@/components/Steps.astro';
+import Reviews from '@/components/Reviews.astro';
+import FaqList from '@/components/FaqList.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { site } from '@/config/site';
+import { cities, cityUrl } from '@/data/cities';
+import { regions } from '@/data/regions';
+import type { Service } from '@/data/services';
+import { faqSchema, serviceSchema } from '@/lib/schema';
+
+interface Props { service: Service }
+const { service: s } = Astro.props;
+const photoMap: Record<string, 'hero' | 'retro' | 'books' | 'empty' | 'van'> = {
+  'vyklizeni-bytu': 'empty',
+  'vyklizeni-domu': 'van',
+  'vyklizeni-pozustalosti': 'retro',
+  'odvoz-starozitnosti-a-retro': 'retro',
+  'odvoz-knih': 'books',
+  'odvoz-nabytku': 'hero',
+  'vyklizeni-sklepu-pudy-garaze': 'van',
+  'vyklizeni-firem': 'empty',
+};
+const calcType: Record<string, string> = { 'vyklizeni-domu': 'dum', 'vyklizeni-pozustalosti': 'pozustalost', 'vyklizeni-sklepu-pudy-garaze': 'sklep', 'vyklizeni-firem': 'firma' };
+const topCities = cities.filter((c) => c.top);
+const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+---
+<Base
+  title={s.title}
+  description={s.description}
+  crumbs={[{ name: s.name }]}
+  schema={[serviceSchema(s, undefined, `/${s.slug}/`), faqSchema(s.faq)]}
+>
+  <section class="container-x grid gap-12 pb-16 pt-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:pb-24">
+    <div>
+      <p class="eyebrow">Olomouc a celá Morava</p>
+      <h1 class="mt-4 text-4xl font-bold leading-[1.04] sm:text-5xl lg:text-6xl">{s.h1}</h1>
+      <p class="lead mt-6 max-w-xl">{s.intro[0]}</p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href="#poptavka" class="btn-dark !px-7 !py-4 text-base">Nezávazná poptávka <Icon name="arrow" size={18} /></a>
+        <a href={`/cenik/?typ=${calcType[s.slug] ?? 'byt'}#kalkulacka`} class="btn-light !px-7 !py-4 text-base"><Icon name="calc" size={18} /> Spočítat cenu</a>
+      </div>
+      <p class="mt-8 font-display text-2xl font-bold">
+        {s.priceFrom ? <>od {s.priceFrom.toLocaleString('cs-CZ')} Kč <span class="text-base font-medium text-stone">vč. DPH, odvozu a likvidace</span></> : <>Často zdarma <span class="text-base font-medium text-stone">podle množství a stavu věcí</span></>}
+      </p>
+    </div>
+    <div class="aspect-[4/3] overflow-hidden rounded-[2rem] border border-ink shadow-[10px_10px_0_0_#0a0a0a]">
+      <Photo name={photoMap[s.slug] ?? 'hero'} alt={s.h1} priority />
+    </div>
+  </section>
+
+  <section class="bg-smoke py-20 lg:py-28">
+    <div class="container-x grid gap-12 lg:grid-cols-2">
+      <div class="prose-x">
+        <h2 class="!mt-0">{s.name}: co pro vás uděláme</h2>
+        {s.intro.slice(1).map((p) => <p>{p}</p>)}
+        <blockquote>{s.secondLife}</blockquote>
+        <h3>{s.whenTitle}</h3>
+        <ul>{s.when.map((w) => <li>{w}</li>)}</ul>
+      </div>
+      <div class="card self-start">
+        <h3 class="text-2xl font-bold">V ceně je</h3>
+        <ul class="mt-6 space-y-4">
+          {s.includes.map((i) => (
+            <li class="flex gap-3 text-[16px]"><span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-paper"><Icon name="check" size={14} stroke={2.5} /></span>{i}</li>
+          ))}
+        </ul>
+        <div class="mt-8 rounded-xl bg-smoke p-5 text-[15px] text-graphite">
+          <strong class="text-ink">Cena:</strong> {s.priceNote}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <SecondLife />
+
+  <section class="container-x py-20 lg:py-28">
+    <h2 class="h-section max-w-2xl">Jak to probíhá</h2>
+    <div class="mt-12"><Steps /></div>
+  </section>
+
+  <section class="border-t border-ash py-20 lg:py-24">
+    <div class="container-x">
+      <h2 class="h-section max-w-3xl">{s.name} ve vašem městě</h2>
+      <p class="lead mt-4 max-w-2xl">Základnu máme v Olomouci a službu „{s.name.toLowerCase()}“ nabízíme ve všech větších městech Olomouckého, Zlínského, Jihomoravského a Moravskoslezského kraje.</p>
+      <ul class="mt-10 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {topCities.map((c) => (
+          <li><a href={cityUrl(c)} class="flex items-center justify-between rounded-xl border border-ash px-4 py-3 text-[15px] font-medium transition hover:border-ink">{cap(s.cityPhrase)} {c.name}<Icon name="arrow" size={16} /></a></li>
+        ))}
+      </ul>
+      <p class="mt-6 text-[15px] text-graphite">
+        Další lokality:{' '}
+        {regions.map((r, i) => <>{i > 0 && ' · '}<a href={`/${r.slug}/`} class="font-semibold underline underline-offset-4">{r.name}</a></>)}
+      </p>
+    </div>
+  </section>
+
+  <section class="container-x grid gap-12 py-20 lg:grid-cols-[1fr_1.6fr] lg:py-28">
+    <div>
+      <p class="eyebrow">Časté dotazy</p>
+      <h2 class="h-section mt-4">{s.name}: otázky a odpovědi</h2>
+    </div>
+    <FaqList items={s.faq} />
+  </section>
+
+  <section class="bg-smoke py-20 lg:py-28" id="poptavka">
+    <div class="container-x grid gap-12 lg:grid-cols-[1fr_1.3fr]">
+      <div>
+        <p class="eyebrow">Poptávka</p>
+        <h2 class="h-section mt-4">Získejte cenu do 24 hodin</h2>
+        <p class="lead mt-5">Pošlete pár fotek a základní informace. Ozveme se s pevnou cenou a termínem. Raději voláte? <a href={site.phoneHref} class="font-semibold text-ink underline">{site.phone}</a></p>
+        <div class="mt-10"><Reviews limit={1} /></div>
+      </div>
+      <LeadForm serviceSlug={s.slug} id={`form-${s.slug}`} />
+    </div>
+  </section>
+
+  <section class="container-x py-20 lg:py-24">
+    <h2 class="h-section">Další služby</h2>
+    <div class="mt-10"><ServiceGrid exclude={s.slug} /></div>
+  </section>
+
+  <CtaBand />
+</Base>

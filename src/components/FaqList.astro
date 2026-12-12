@@ -1,0 +1,16 @@
+---
+import type { Faq } from '@/data/services';
+interface Props { items: Faq[] }
+const { items } = Astro.props;
+---
+<div class="divide-y divide-ash border-y border-ash">
+  {items.map((f) => (
+    <details class="group py-1">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-lg font-semibold [&::-webkit-details-marker]:hidden">
+        <h3 class="font-sans text-lg font-semibold tracking-normal">{f.q}</h3>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 ring-ash transition group-open:rotate-45 group-open:bg-ink group-open:text-paper" aria-hidden="true">+</span>
+      </summary>
+      <p class="pb-6 pr-12 text-[16px] leading-relaxed text-graphite">{f.a}</p>
+    </details>
+  ))}
+</div>

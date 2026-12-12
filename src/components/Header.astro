@@ -1,0 +1,58 @@
+---
+import { site, nav } from '@/config/site';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+const path = Astro.url.pathname;
+---
+<header class="sticky top-0 z-50 border-b border-ash/80 bg-paper/90 backdrop-blur-md">
+  <div class="container-x flex h-16 items-center justify-between gap-4 lg:h-20">
+    <a href="/" class="shrink-0" aria-label={`${site.brand} – úvodní stránka`}>
+      <Logo />
+    </a>
+
+    <nav aria-label="Hlavní navigace" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {nav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={[
+                'rounded-full px-3.5 py-2 text-[15px] font-medium transition hover:bg-smoke',
+                path.startsWith(item.href) && 'bg-smoke',
+              ]}
+              aria-current={path.startsWith(item.href) ? 'page' : undefined}
+            >{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href={site.phoneHref} class="hidden items-center gap-2 px-3 text-[15px] font-semibold xl:flex">
+        <Icon name="phone" size={18} /> {site.phone}
+      </a>
+      <a href="/poptavka/" class="btn-dark hidden !py-2.5 sm:inline-flex">Nezávazná poptávka</a>
+
+      <details class="group relative lg:hidden">
+        <summary class="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full ring-1 ring-ash [&::-webkit-details-marker]:hidden" aria-label="Otevřít menu">
+          <Icon name="menu" class="group-open:hidden" />
+          <Icon name="close" class="hidden group-open:block" />
+        </summary>
+        <div class="fixed inset-x-0 top-16 bottom-0 overflow-y-auto border-t border-ash bg-paper p-5">
+          <ul class="space-y-1">
+            {nav.map((item) => (
+              <li><a href={item.href} class="block rounded-xl px-4 py-3.5 text-lg font-semibold hover:bg-smoke">{item.label}</a></li>
+            ))}
+            <li><a href="/vyklizeni-domu/" class="block rounded-xl px-4 py-3.5 text-lg font-semibold hover:bg-smoke">Vyklizení domu</a></li>
+            <li><a href="/odvoz-knih/" class="block rounded-xl px-4 py-3.5 text-lg font-semibold hover:bg-smoke">Odvoz knih</a></li>
+            <li><a href="/kontakt/" class="block rounded-xl px-4 py-3.5 text-lg font-semibold hover:bg-smoke">Kontakt</a></li>
+          </ul>
+          <div class="mt-6 grid gap-3">
+            <a href="/poptavka/" class="btn-dark">Nezávazná poptávka</a>
+            <a href={site.phoneHref} class="btn-light"><Icon name="phone" size={18} /> {site.phone}</a>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

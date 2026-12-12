@@ -1,0 +1,12 @@
+---
+import Base from '@/layouts/Base.astro';
+import ServiceGrid from '@/components/ServiceGrid.astro';
+---
+<Base title="Stránka nenalezena" description="Tato stránka neexistuje." noindex>
+  <section class="container-x py-24 text-center">
+    <p class="font-display text-[8rem] font-bold leading-none">404</p>
+    <h1 class="mt-4 text-3xl font-bold">Tahle stránka už je vyklizená</h1>
+    <p class="lead mt-4">Zkuste některou z našich služeb nebo se vraťte <a href="/" class="font-semibold text-ink underline">na úvod</a>.</p>
+  </section>
+  <section class="container-x pb-24"><ServiceGrid /></section>
+</Base>

@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+const items = [
+  { icon: 'clock', text: 'Cena do 24 hodin' },
+  { icon: 'shield', text: 'Pevná cena bez překvapení' },
+  { icon: 'leaf', text: 'Druhý život věcem' },
+  { icon: 'heart', text: 'Diskrétně a s respektem' },
+  { icon: 'truck', text: 'Olomouc bez dopravy' },
+  { icon: 'check', text: 'Doklad o likvidaci' },
+] as const;
+---
+<div class="overflow-hidden border-y border-ash bg-smoke py-4" aria-label="Proč my">
+  <ul class="marquee">
+    {[...items, ...items].map((i, idx) => (
+      <li class="flex items-center gap-2.5 whitespace-nowrap text-[15px] font-medium" aria-hidden={idx >= items.length ? 'true' : undefined}>
+        <Icon name={i.icon} size={20} />{i.text}
+      </li>
+    ))}
+  </ul>
+</div>

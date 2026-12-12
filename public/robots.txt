@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /dekujeme/
+
+Sitemap: https://vyklizeni4u.cz/sitemap-index.xml

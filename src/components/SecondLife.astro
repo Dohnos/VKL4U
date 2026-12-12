@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+import { site } from '@/config/site';
+interface Props { heading?: string; place?: string }
+const { heading = 'Věci nevyhazujeme. Dáváme jim druhý život.', place } = Astro.props;
+const flows = [
+  { icon: 'gramophone', title: 'Starožitnosti a retro', text: 'Sběratelům, restaurátorům, bazarům a lidem, kteří si zařizují byt v retro stylu.' },
+  { icon: 'books', title: 'Knihy a desky', text: 'Antikvariátům, knihovnám, školám, knihobudkám a domovům seniorů.' },
+  { icon: 'sofa', title: 'Nábytek a vybavení', text: 'Charitám, azylovým domům a rodinám, které začínají znovu.' },
+  { icon: 'recycle', title: 'Zbytek ekologicky', text: 'Třídíme kov, dřevo, papír a elektro. Do sběrného dvora jde jen to, co opravdu dosloužilo.' },
+] as const;
+---
+<section class="relative overflow-hidden bg-ink text-paper">
+  <div class="grain absolute inset-0" aria-hidden="true"></div>
+  <div class="container-x relative grid gap-14 py-20 lg:grid-cols-2 lg:items-center lg:py-28">
+    <div>
+      <p class="eyebrow !text-paper/60">Naše specializace</p>
+      <h2 class="h-section mt-4">{heading}</h2>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-paper/75">
+        Specializujeme se na vyklízení s odvozem <strong class="text-paper">starožitností, knih, retro předmětů a starých krámů</strong>{place ? ` ${place}` : ''}.
+        Každá věc má svůj příběh a často i někoho, komu ještě udělá radost. My ho najdeme.
+      </p>
+      <dl class="mt-10 grid max-w-md grid-cols-2 gap-6">
+        <div><dt class="text-sm text-paper/60">věcí s druhým životem</dt><dd class="font-display text-4xl font-bold">{site.stats.rescuedItems}</dd></div>
+        <div><dt class="text-sm text-paper/60">vyklizených zakázek</dt><dd class="font-display text-4xl font-bold">{site.stats.jobs}</dd></div>
+      </dl>
+    </div>
+    <div>
+      <div class="mb-6 aspect-[4/3] overflow-hidden rounded-xl2 ring-1 ring-paper/20">
+        <Photo name="retro" alt="Retro předměty – gramofon, porcelán a váza, které dostanou druhý život" />
+      </div>
+      <ul class="grid gap-3 sm:grid-cols-2">
+        {flows.map((f) => (
+          <li class="rounded-xl2 border border-paper/15 p-5">
+            <Icon name={f.icon} />
+            <p class="mt-3 font-display text-lg font-bold">{f.title}</p>
+            <p class="mt-1 text-sm text-paper/65">{f.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

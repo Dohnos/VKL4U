@@ -1,0 +1,24 @@
+---
+import { site } from '@/config/site';
+import Icon from './Icon.astro';
+interface Props { title?: string; text?: string }
+const {
+  title = 'Pošlete fotky a do 24 hodin máte cenu',
+  text = 'Nezávazně a zdarma. Ozveme se, domluvíme termín a o zbytek se postaráme.',
+} = Astro.props;
+---
+<section class="container-x py-16 lg:py-24">
+  <div class="relative overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-paper sm:px-12 lg:px-16 lg:py-20">
+    <div class="grain absolute inset-0" aria-hidden="true"></div>
+    <div class="relative grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+      <div>
+        <h2 class="h-section">{title}</h2>
+        <p class="mt-5 max-w-xl text-lg text-paper/70">{text}</p>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+        <a href="/poptavka/" class="btn-invert !py-4 text-base">Nezávazná poptávka <Icon name="arrow" size={18} /></a>
+        <a href={site.phoneHref} class="btn !py-4 text-base ring-1 ring-paper/30 hover:ring-paper"><Icon name="phone" size={18} /> {site.phone}</a>
+      </div>
+    </div>
+  </div>
+</section>

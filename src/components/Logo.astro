@@ -1,0 +1,8 @@
+---
+interface Props { invert?: boolean }
+const { invert = false } = Astro.props;
+---
+<span class="inline-flex items-center gap-0.5 font-display text-[22px] font-bold leading-none tracking-tight">
+  <span class:list={[invert ? 'text-paper' : 'text-ink']}>Vyklizeni</span>
+  <span class:list={['rounded-md px-1.5 py-1 text-[18px]', invert ? 'bg-paper text-ink' : 'bg-ink text-paper']}>4U</span>
+</span>

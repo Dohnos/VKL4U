@@ -1,0 +1,25 @@
+---
+import { services, serviceUrl, type Service } from '@/data/services';
+import Icon from './Icon.astro';
+interface Props { exclude?: string; city?: { slug: string; name: string; locative: string }; limit?: number }
+const { exclude, city, limit } = Astro.props;
+let list: Service[] = services.filter((s) => s.slug !== exclude);
+if (limit) list = list.slice(0, limit);
+---
+<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  {list.map((s) => (
+    <li>
+      <a href={serviceUrl(s)} class="card card-hover group flex h-full flex-col">
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-smoke transition group-hover:bg-ink group-hover:text-paper">
+          <Icon name={s.icon} />
+        </span>
+        <h3 class="mt-5 text-xl font-bold leading-tight">{city ? `${s.name} ${city.locative}` : s.name}</h3>
+        <p class="mt-2 flex-1 text-[15px] text-graphite">{s.short}</p>
+        <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold">
+          {s.priceFrom ? `od ${s.priceFrom.toLocaleString('cs-CZ')} Kč` : 'často zdarma'}
+          <Icon name="arrow" size={16} class="transition group-hover:translate-x-1" />
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>

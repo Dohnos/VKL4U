@@ -1,0 +1,29 @@
+---
+/**
+ * Jedna dynamická routa pro všechny „ploché“ SEO URL:
+ *  /vyklizeni-bytu/ (služby) · /olomoucky-kraj/ (kraje) · /vyklizeni-olomouc/ (města)
+ */
+import type { GetStaticPaths } from 'astro';
+import { services, type Service } from '@/data/services';
+import { regions, type Region } from '@/data/regions';
+import { cities, type City } from '@/data/cities';
+import ServicePage from '@/components/pages/ServicePage.astro';
+import RegionPage from '@/components/pages/RegionPage.astro';
+import CityPage from '@/components/pages/CityPage.astro';
+
+export const getStaticPaths = (() => [
+  ...services.map((service) => ({ params: { slug: service.slug }, props: { kind: 'service' as const, service } })),
+  ...regions.map((region) => ({ params: { slug: region.slug }, props: { kind: 'region' as const, region } })),
+  ...cities.map((city, index) => ({ params: { slug: `vyklizeni-${city.slug}` }, props: { kind: 'city' as const, city, index } })),
+]) satisfies GetStaticPaths;
+
+type Props =
+  | { kind: 'service'; service: Service }
+  | { kind: 'region'; region: Region }
+  | { kind: 'city'; city: City; index: number };
+
+const props = Astro.props as Props;
+---
+{props.kind === 'service' && <ServicePage service={props.service} />}
+{props.kind === 'region' && <RegionPage region={props.region} />}
+{props.kind === 'city' && <CityPage city={props.city} index={props.index} />}

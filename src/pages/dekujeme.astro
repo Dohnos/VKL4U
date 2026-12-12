@@ -1,0 +1,21 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import { site } from '@/config/site';
+---
+<Base title="Děkujeme za poptávku" description="Vaše poptávka byla odeslána." noindex>
+  <section class="container-x flex min-h-[60vh] flex-col items-center justify-center py-24 text-center">
+    <span class="flex h-20 w-20 items-center justify-center rounded-full bg-ink text-paper"><Icon name="check" size={40} stroke={2.5} /></span>
+    <h1 class="mt-8 text-4xl font-bold sm:text-5xl">Děkujeme<span data-name></span>!</h1>
+    <p class="lead mt-5 max-w-xl">Poptávku jsme přijali. Do 24 hodin se vám ozveme s cenou a návrhem termínu. Pokud spěcháte, zavolejte nám.</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href={site.phoneHref} class="btn-dark"><Icon name="phone" size={18} />{site.phone}</a>
+      <a href="/druhy-zivot-veci/" class="btn-light">Co se stane s vašimi věcmi?</a>
+    </div>
+  </section>
+  <script>
+    const n = sessionStorage.getItem('v4u-lead-name');
+    const el = document.querySelector('[data-name]');
+    if (n && el) el.textContent = `, ${n}`;
+  </script>
+</Base>

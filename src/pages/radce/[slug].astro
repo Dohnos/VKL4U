@@ -1,0 +1,66 @@
+---
+import Base from '@/layouts/Base.astro';
+import Photo from '@/components/Photo.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import { getCollection, render } from 'astro:content';
+import { services } from '@/data/services';
+import { site } from '@/config/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('radce');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const related = services.filter((s) => post.data.related.includes(s.slug));
+const url = new URL(`/radce/${post.id}/`, site.url).href;
+---
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  ogType="article"
+  crumbs={[{ name: 'Rádce', href: '/radce/' }, { name: post.data.h1 }]}
+  schema={[{
+    '@type': 'Article',
+    headline: post.data.h1,
+    description: post.data.description,
+    datePublished: post.data.date.toISOString(),
+    dateModified: (post.data.updated ?? post.data.date).toISOString(),
+    inLanguage: 'cs',
+    mainEntityOfPage: url,
+    author: { '@type': 'Organization', name: site.brand, url: site.url },
+    publisher: { '@id': `${site.url}/#business` },
+  }]}
+>
+  <article class="container-x pb-16 pt-8">
+    <header class="mx-auto max-w-3xl">
+      <time class="text-sm text-stone" datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString('cs-CZ')}</time>
+      <h1 class="mt-3 text-4xl font-bold leading-[1.06] sm:text-5xl">{post.data.h1}</h1>
+      <p class="lead mt-6">{post.data.perex}</p>
+    </header>
+    <div class="mx-auto mt-10 aspect-[16/8] max-w-5xl overflow-hidden rounded-[2rem] border border-ink">
+      <Photo name={post.data.photo} alt={post.data.h1} priority sizes="(min-width:1024px) 1024px, 100vw" />
+    </div>
+    <div class="prose-x mx-auto mt-12 max-w-3xl"><Content /></div>
+
+    <aside class="mx-auto mt-14 max-w-3xl rounded-2xl bg-ink p-8 text-paper">
+      <p class="font-display text-2xl font-bold">Potřebujete vyklidit byt nebo dům?</p>
+      <p class="mt-2 text-paper/70">Pošlete fotky a do 24 hodin máte pevnou cenu. Zdarma a nezávazně.</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a href="/poptavka/" class="btn-invert">Nezávazná poptávka <Icon name="arrow" size={18} /></a>
+        <a href={site.phoneHref} class="btn ring-1 ring-paper/30"><Icon name="phone" size={18} />{site.phone}</a>
+      </div>
+    </aside>
+  </article>
+
+  {related.length > 0 && (
+    <section class="container-x pb-16">
+      <h2 class="text-2xl font-bold">Související služby</h2>
+      <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+        {related.map((s) => <li><a href={`/${s.slug}/`} class="card card-hover flex items-center justify-between !p-5 font-semibold">{s.name}<Icon name="arrow" size={18} /></a></li>)}
+      </ul>
+    </section>
+  )}
+  <CtaBand />
+</Base>

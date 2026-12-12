@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #0a0a0a;
+  --color-paper: #ffffff;
+  --color-smoke: #f4f4f2;
+  --color-ash: #e6e6e3;
+  --color-stone: #6b6b67;
+  --color-graphite: #3a3a38;
+
+  --radius-xl2: 1.25rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-balance;
+  }
+  ::selection {
+    @apply bg-ink text-paper;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-semibold transition-all duration-200 select-none;
+}
+@utility btn-dark {
+  @apply btn bg-ink text-paper hover:bg-graphite active:scale-[.98];
+}
+@utility btn-light {
+  @apply btn bg-paper text-ink ring-1 ring-ink/15 hover:ring-ink active:scale-[.98];
+}
+@utility btn-invert {
+  @apply btn bg-paper text-ink hover:bg-ash active:scale-[.98];
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-stone;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply block h-px w-6 bg-current;
+  }
+  .h-section {
+    @apply text-3xl font-bold leading-[1.08] sm:text-4xl lg:text-5xl;
+  }
+  .lead {
+    @apply text-lg leading-relaxed text-graphite;
+  }
+  .card {
+    @apply rounded-xl2 border border-ash bg-paper p-6 sm:p-8 transition-all duration-300;
+  }
+  .card-hover {
+    @apply hover:-translate-y-0.5 hover:border-ink hover:shadow-[6px_6px_0_0_var(--color-ink)];
+  }
+  .prose-x {
+    @apply max-w-none text-[17px] leading-relaxed text-graphite;
+  }
+  .prose-x h2 { @apply mt-12 mb-4 text-2xl font-bold text-ink sm:text-3xl; }
+  .prose-x h3 { @apply mt-8 mb-3 text-xl font-bold text-ink; }
+  .prose-x p { @apply mb-5; }
+  .prose-x ul { @apply mb-6 list-disc space-y-2 pl-6; }
+  .prose-x ol { @apply mb-6 list-decimal space-y-2 pl-6; }
+  .prose-x a { @apply font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink; }
+  .prose-x strong { @apply text-ink; }
+  .prose-x table { @apply mb-6 w-full border-collapse text-left text-[15px]; }
+  .prose-x th { @apply border-b-2 border-ink py-2 pr-4 font-semibold text-ink; }
+  .prose-x td { @apply border-b border-ash py-2 pr-4; }
+  .prose-x blockquote { @apply my-6 border-l-4 border-ink pl-5 italic; }
+
+  .field {
+    @apply w-full rounded-xl border border-ash bg-paper px-4 py-3.5 text-[16px] text-ink placeholder:text-stone transition focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+  .chip {
+    @apply relative flex cursor-pointer items-center gap-3 rounded-xl border border-ash bg-paper px-4 py-3.5 text-[15px] font-medium transition hover:border-ink has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-paper has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink/30;
+  }
+  .chip input { @apply sr-only; }
+
+  .marquee {
+    @apply flex w-max gap-10;
+    animation: marquee 40s linear infinite;
+  }
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+.grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+.dots {
+  background-image: radial-gradient(rgba(10, 10, 10, 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+}

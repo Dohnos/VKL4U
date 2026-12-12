@@ -1,0 +1,38 @@
+---
+/**
+ * Zobrazí fotografii ze src/assets/photos/{name}.(jpg|jpeg|png|webp),
+ * pokud existuje (automaticky AVIF/WebP, černobíle). Jinak vykreslí ilustraci.
+ * Stačí do složky vložit např. hero.jpg, retro.jpg, books.jpg, empty.jpg, van.jpg.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Illustration from './Illustration.astro';
+
+interface Props {
+  name: 'hero' | 'retro' | 'books' | 'empty' | 'van';
+  alt: string;
+  class?: string;
+  priority?: boolean;
+  sizes?: string;
+  grayscale?: boolean;
+}
+const { name, alt, class: cls = '', priority = false, sizes = '(min-width: 1024px) 50vw, 100vw', grayscale = true } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp}', { eager: true });
+const match = Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.\w+$/, '') === name);
+const img = match?.[1].default;
+---
+{img ? (
+  <Picture
+    src={img}
+    alt={alt}
+    formats={['avif', 'webp']}
+    widths={[480, 800, 1200, 1600]}
+    sizes={sizes}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    class:list={[cls, 'h-full w-full object-cover', grayscale && 'grayscale']}
+  />
+) : (
+  <Illustration variant={name} label={alt} class:list={[cls, 'h-full w-full object-cover']} />
+)}

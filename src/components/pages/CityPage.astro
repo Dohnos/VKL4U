@@ -1,0 +1,181 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import Photo from '@/components/Photo.astro';
+import ServiceGrid from '@/components/ServiceGrid.astro';
+import SecondLife from '@/components/SecondLife.astro';
+import Steps from '@/components/Steps.astro';
+import Reviews from '@/components/Reviews.astro';
+import FaqList from '@/components/FaqList.astro';
+import Calculator from '@/components/Calculator.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import { site } from '@/config/site';
+import { citiesInRegion, cityUrl, type City } from '@/data/cities';
+import { regionByKey } from '@/data/regions';
+import { services } from '@/data/services';
+import { faqSchema, serviceSchema } from '@/lib/schema';
+import { fromCity, leadTime, transportText, travel } from '@/lib/local';
+
+interface Props { city: City; index: number }
+const { city: c, index } = Astro.props;
+const region = regionByKey(c.region);
+const tr = transportText(c);
+const lt = leadTime(c);
+const neighbours = citiesInRegion(c.region).filter((x) => x.slug !== c.slug);
+const isBase = c.slug === 'olomouc';
+
+// Variace úvodu – ať 43 stránek nezní stejně
+const intros = [
+  `Hledáte spolehlivé vyklizení bytu nebo domu ${c.locative}? Vyklidíme byty, rodinné domy, pozůstalosti, sklepy, půdy i garáže a odvezeme všechno, co už nepotřebujete. Starožitnosti, knihy a retro věci nevyhazujeme. Dostanou druhý život a udělají radost někomu dalšímu.`,
+  `Vyklízení ${c.locative} a okolí děláme rychle, diskrétně a za pevnou cenu. Ať jde o byt po nájemníkovi, dům po prarodičích, nebo sklep plný krámů, přijedeme, vyneseme, roztřídíme a odvezeme. Použitelné věci, hlavně starožitnosti, retro předměty a knihy, předáme dál.`,
+  `Potřebujete vyklidit byt, dům nebo pozůstalost ${c.locative}? Postaráme se o vše od nacenění podle fotek po úklid vyklizeného prostoru. Specializujeme se na odvoz starožitností, knih, retro věcí a starých krámů a dáváme jim druhý život místo skládky.`,
+];
+const intro = intros[index % intros.length];
+
+const faq = [
+  {
+    q: `Kolik stojí vyklizení bytu ${c.locative}?`,
+    a: `Běžně zařízený byt 2+1 ${c.locative} vyklidíme od 7 900 Kč, garsonku od 4 900 Kč a rodinný dům od 19 900 Kč, vždy včetně odvozu a likvidace. Doprava: ${tr.short}. Když jsou v bytě starožitnosti, retro věci nebo knihy, cenu snížíme.`,
+  },
+  {
+    q: `Účtujete dopravu ${isBase ? 'po Olomouci' : `do ${c.genitive}`}?`,
+    a: tr.long,
+  },
+  {
+    q: `Jak rychle můžete přijet ${isBase ? 'na vyklizení v Olomouci' : `do ${c.genitive}`}?`,
+    a: `${c.locative[0].toUpperCase() + c.locative.slice(1)} jsme ${lt}. Nacenění podle fotek posíláme do 24 hodin. Pokud spěcháte, napište to do poptávky a pokusíme se najít dřívější termín.`,
+  },
+  {
+    q: `Vyklízíte i v okolí ${c.genitive}?`,
+    a: `Ano. Kromě všech částí města (${c.parts.slice(0, 6).join(', ')} a dalších) vyklízíme i v okolních obcích, například ${c.nearby.slice(0, 6).join(', ')}.`,
+  },
+  {
+    q: `Co se stane se starožitnostmi a knihami z bytu ${c.locative}?`,
+    a: `Nekončí na skládce. Retro nábytek, porcelán, sklo, hodiny, gramodesky a knihy předáváme sběratelům, antikvariátům, knihovnám a charitám. ${c.tip}`,
+  },
+];
+
+const title = `Vyklizení bytu ${c.name} | vyklízení a odvoz starých věcí`;
+const description = `Vyklízení bytů, domů a pozůstalostí ${c.locative} a okolí. Odvoz starožitností, knih a retro věcí. Doprava ${tr.short}. Cena do 24 h zdarma.`;
+---
+<Base
+  title={title}
+  description={description}
+  crumbs={[{ name: region.name, href: `/${region.slug}/` }, { name: `Vyklizení ${c.name}` }]}
+  schema={[serviceSchema({ name: 'Vyklizení bytů a domů', description, priceFrom: 2900 }, c, cityUrl(c)), faqSchema(faq)]}
+>
+  <section class="container-x grid gap-12 pb-16 pt-8 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:pb-24">
+    <div>
+      <p class="eyebrow">{region.name}</p>
+      <h1 class="mt-4 text-4xl font-bold leading-[1.04] sm:text-5xl lg:text-6xl">Vyklízení bytů a domů {c.locative}</h1>
+      <p class="lead mt-6 max-w-xl">{intro}</p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href="#poptavka" class="btn-dark !px-7 !py-4 text-base">Nezávazná poptávka <Icon name="arrow" size={18} /></a>
+        <a href={site.phoneHref} class="btn-light !px-7 !py-4 text-base"><Icon name="phone" size={18} /> {site.phone}</a>
+      </div>
+      <dl class="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-ash pt-6 text-sm">
+        <div><dt class="text-stone">Vzdálenost</dt><dd class="mt-1 font-semibold">{travel(c)}</dd></div>
+        <div><dt class="text-stone">Doprava</dt><dd class="mt-1 font-semibold">{tr.short}</dd></div>
+        <div><dt class="text-stone">Termín</dt><dd class="mt-1 font-semibold">{lt.replace('obvykle ', '')}</dd></div>
+      </dl>
+    </div>
+    <div class="aspect-[4/3] overflow-hidden rounded-[2rem] border border-ink shadow-[10px_10px_0_0_#0a0a0a]">
+      <Photo name={index % 2 ? 'van' : 'hero'} alt={`Vyklízení bytu ${c.locative} – odvoz nábytku a starých věcí`} priority />
+    </div>
+  </section>
+
+  <section class="bg-smoke py-20 lg:py-24">
+    <div class="container-x">
+      <h2 class="h-section max-w-3xl">Co vyklízíme {c.locative}</h2>
+      <div class="mt-12"><ServiceGrid city={c} /></div>
+    </div>
+  </section>
+
+  <section class="container-x grid gap-12 py-20 lg:grid-cols-2 lg:py-28">
+    <div class="prose-x">
+      <h2 class="!mt-0">Vyklízení {c.locative}: co nás obvykle čeká</h2>
+      <p>{c.housing}</p>
+      <p>{c.tip}</p>
+      <p>{tr.long}</p>
+      <h3>Části města, kde vyklízíme</h3>
+      <p>{c.parts.join(' · ')}</p>
+      <h3>Obce v okolí {c.genitive}</h3>
+      <p>{c.nearby.join(' · ')}</p>
+    </div>
+    <div class="space-y-4">
+      <div class="card">
+        <h3 class="text-xl font-bold">Nejčastější zakázky {c.locative}</h3>
+        <ul class="mt-5 space-y-3">
+          {services.slice(0, 6).map((s) => (
+            <li>
+              <a href={`/${s.slug}/`} class="group flex items-center justify-between gap-4 rounded-xl px-1 py-1 hover:bg-smoke">
+                <span class="flex items-center gap-3"><Icon name={s.icon} size={20} />{s.cityPhrase[0].toUpperCase() + s.cityPhrase.slice(1)} {c.name}</span>
+                <Icon name="arrow" size={16} class="transition group-hover:translate-x-1" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="card bg-ink text-paper !border-ink">
+        <p class="font-display text-2xl font-bold">Ekologicky a podle zákona</p>
+        <p class="mt-3 text-paper/70">Odpad z vyklízení {c.locative} předáváme do oprávněných zařízení a sběrných dvorů v regionu. Elektro, kovy, papír a dřevo třídíme k recyklaci. Na vyžádání dodáme doklad o likvidaci.</p>
+      </div>
+    </div>
+  </section>
+
+  <SecondLife heading={`Druhý život věcem ${fromCity(c)}`} place={`${c.locative} a okolí`} />
+
+  <section class="container-x py-20 lg:py-28">
+    <h2 class="h-section max-w-2xl">Jak probíhá vyklizení {c.locative}</h2>
+    <div class="mt-12"><Steps /></div>
+  </section>
+
+  <section class="bg-smoke py-20 lg:py-28" id="kalkulacka">
+    <div class="container-x">
+      <h2 class="h-section mb-4 max-w-3xl">Kalkulačka ceny vyklizení – {c.name}</h2>
+      <p class="lead mb-12 max-w-2xl">Lokalita je předvyplněná. Zadejte velikost a zaplnění a uvidíte orientační cenu včetně dopravy.</p>
+      <Calculator citySlug={c.slug} />
+    </div>
+  </section>
+
+  <section class="container-x grid gap-12 py-20 lg:grid-cols-[1fr_1.6fr] lg:py-28">
+    <div>
+      <p class="eyebrow">Časté dotazy</p>
+      <h2 class="h-section mt-4">Vyklízení {c.locative}: otázky a odpovědi</h2>
+    </div>
+    <FaqList items={faq} />
+  </section>
+
+  <section class="border-t border-ash py-20 lg:py-24">
+    <div class="container-x">
+      <h2 class="h-section">Reference</h2>
+      <div class="mt-10"><Reviews /></div>
+    </div>
+  </section>
+
+  <section class="bg-smoke py-20 lg:py-28" id="poptavka">
+    <div class="container-x grid gap-12 lg:grid-cols-[1fr_1.3fr]">
+      <div>
+        <p class="eyebrow">Poptávka</p>
+        <h2 class="h-section mt-4">Pošlete poptávku na vyklizení {c.locative}</h2>
+        <p class="lead mt-5">Vyplnění zabere asi minutu. Do 24 hodin se vám ozveme s pevnou cenou a termínem.</p>
+        <ul class="mt-8 space-y-3 text-[15px]">
+          <li class="flex gap-3"><Icon name="check" />Nacenění zdarma a nezávazně</li>
+          <li class="flex gap-3"><Icon name="check" />Pevná cena, žádné příplatky na místě</li>
+          <li class="flex gap-3"><Icon name="check" />Termín {lt}</li>
+        </ul>
+      </div>
+      <LeadForm citySlug={c.slug} id={`form-${c.slug}`} />
+    </div>
+  </section>
+
+  <section class="container-x py-16">
+    <h2 class="text-2xl font-bold">Vyklízíme také v dalších městech – {region.name}</h2>
+    <ul class="mt-6 flex flex-wrap gap-2">
+      {neighbours.map((n) => (
+        <li><a href={cityUrl(n)} class="inline-block rounded-full border border-ash px-4 py-2 text-sm transition hover:border-ink hover:bg-ink hover:text-paper">Vyklizení {n.name}</a></li>
+      ))}
+      <li><a href={`/${region.slug}/`} class="inline-block rounded-full bg-ink px-4 py-2 text-sm text-paper">{region.name} →</a></li>
+    </ul>
+  </section>
+</Base>

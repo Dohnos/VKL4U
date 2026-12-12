@@ -1,0 +1,22 @@
+---
+import Base from '@/layouts/Base.astro';
+import { site } from '@/config/site';
+---
+<Base title="Ochrana osobních údajů a cookies" description="Zásady zpracování osobních údajů a cookies na webu vyklizeni4u.cz: jaké údaje z poptávek zpracováváme, proč, jak dlouho a jaká máte práva." crumbs={[{ name: 'Ochrana osobních údajů' }]}>
+  <section class="container-x prose-x max-w-3xl pb-24 pt-8">
+    <h1 class="!mt-0 text-4xl font-bold text-ink">Ochrana osobních údajů</h1>
+    <p><em>Vzorový text. Před spuštěním webu jej nechte zkontrolovat.</em></p>
+    <h2>Správce</h2>
+    <p>{site.company}, IČO {site.ico}, {site.address.street}, {site.address.zip} {site.address.city}, e-mail {site.email}.</p>
+    <h2>Jaké údaje zpracováváme a proč</h2>
+    <p>Jméno, telefon, e-mail, adresu, popis zakázky a fotografie, které nám pošlete přes poptávkový formulář. Údaje zpracováváme za účelem vyřízení poptávky a uzavření smlouvy (čl. 6 odst. 1 písm. b GDPR).</p>
+    <h2>Jak dlouho</h2>
+    <p>Poptávky, ze kterých nevznikne zakázka, mažeme nejpozději po 12 měsících. Údaje k realizovaným zakázkám uchováváme po dobu stanovenou účetními a daňovými předpisy.</p>
+    <h2>Komu údaje předáváme</h2>
+    <p>Zpracovatelům, kteří pro nás zajišťují provoz webu a databáze poptávek (např. Google Firebase nebo Cloudflare), a to v rámci EU nebo na základě standardních smluvních doložek.</p>
+    <h2>Cookies</h2>
+    <p>Nezbytné technické cookies používáme vždy. Analytické a marketingové cookies (Google Analytics, Seznam Sklik) používáme pouze s vaším souhlasem, který můžete kdykoliv změnit v patičce webu v odkazu „Nastavení cookies“.</p>
+    <h2>Vaše práva</h2>
+    <p>Máte právo na přístup k údajům, opravu, výmaz, omezení zpracování, přenositelnost a vznést námitku. Stížnost můžete podat u Úřadu pro ochranu osobních údajů (uoou.gov.cz).</p>
+  </section>
+</Base>

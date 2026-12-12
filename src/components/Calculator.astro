@@ -1,0 +1,128 @@
+---
+import { pricing } from '@/config/pricing';
+import { cities } from '@/data/cities';
+import { regions } from '@/data/regions';
+import Icon from './Icon.astro';
+
+interface Props { citySlug?: string; type?: string; compact?: boolean }
+const { citySlug = 'olomouc', type = 'byt' } = Astro.props;
+
+const config = {
+  pricing,
+  cities: Object.fromEntries(cities.map((c) => [c.slug, { name: c.name, km: c.km }])),
+};
+const types = [
+  { v: 'byt', l: 'Byt' },
+  { v: 'dum', l: 'Dům / chalupa' },
+  { v: 'pozustalost', l: 'Pozůstalost' },
+  { v: 'sklep', l: 'Sklep / půda / garáž' },
+  { v: 'firma', l: 'Kancelář / firma' },
+];
+const fills = [
+  { v: 'light', l: 'Skoro prázdno', d: 'pár kusů nábytku' },
+  { v: 'normal', l: 'Běžně zařízeno', d: 'nábytek, skříně, nádobí' },
+  { v: 'full', l: 'Hodně věcí', d: 'plné skříně, sklep, balkon' },
+  { v: 'extreme', l: 'Extrémně plno', d: 'zaplněno až ke stropu' },
+];
+const presets = [
+  { l: '1+kk', m: 25 }, { l: '1+1', m: 35 }, { l: '2+1', m: 55 }, { l: '3+1', m: 72 }, { l: '4+1', m: 90 }, { l: 'Dům', m: 130 },
+];
+---
+<div class="calc grid overflow-hidden rounded-[2rem] border border-ink lg:grid-cols-[1.35fr_1fr]" data-calc data-config={JSON.stringify(config)}>
+  <form class="space-y-8 p-6 sm:p-10" data-calc-form>
+    <fieldset>
+      <legend class="label !text-base">1. Co vyklízíme?</legend>
+      <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {types.map((t) => (
+          <label class="chip"><input type="radio" name="type" value={t.v} checked={t.v === type} />{t.l}</label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="label !text-base">2. Velikost prostoru</legend>
+      <div class="mt-2 flex flex-wrap gap-2">
+        {presets.map((p) => (
+          <button type="button" data-preset={p.m} class="rounded-full border border-ash px-3.5 py-1.5 text-sm font-medium transition hover:border-ink">{p.l}</button>
+        ))}
+      </div>
+      <div class="mt-4 flex items-center gap-4">
+        <input type="range" name="m2" min="5" max="300" step="5" value="55" class="h-2 flex-1 cursor-pointer appearance-none rounded-full bg-ash accent-ink" aria-label="Plocha v m²" />
+        <output class="w-20 text-right font-display text-2xl font-bold" data-out="m2">55 m²</output>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="label !text-base">3. Kolik je tam věcí?</legend>
+      <div class="mt-2 grid gap-2 sm:grid-cols-2">
+        {fills.map((f) => (
+          <label class="chip !items-start flex-col !gap-0.5">
+            <input type="radio" name="fill" value={f.v} checked={f.v === 'normal'} />
+            <span>{f.l}</span><span class="text-xs opacity-70">{f.d}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      <div>
+        <label class="label !text-base" for="calc-city">4. Lokalita</label>
+        <select id="calc-city" name="city" class="field">
+          {regions.map((r) => (
+            <optgroup label={r.name}>
+              {cities.filter((c) => c.region === r.key).map((c) => (
+                <option value={c.slug} selected={c.slug === citySlug}>{c.name}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label class="label !text-base" for="calc-floor">5. Patro</label>
+        <div class="flex gap-2">
+          <select id="calc-floor" name="floor" class="field">
+            <option value="0">Přízemí / dům</option>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option value={n}>{n}. patro</option>)}
+          </select>
+          <label class="chip shrink-0"><input type="checkbox" name="lift" />Výtah</label>
+        </div>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend class="label !text-base">6. Doplňky</legend>
+      <div class="mt-2 grid gap-2">
+        <label class="chip"><input type="checkbox" name="secondLife" checked /><Icon name="gramophone" size={20} />Jsou tam starožitnosti, retro věci nebo knihy <span class="ml-auto text-xs font-semibold opacity-80">−{pricing.secondLifeDiscountPct * 100} %</span></label>
+        <label class="chip"><input type="checkbox" name="demontaz" /><Icon name="box" size={20} />Demontáž nábytku a kuchyňské linky</label>
+        <label class="chip"><input type="checkbox" name="uklid" /><Icon name="sparkle" size={20} />Úklid po vyklizení</label>
+      </div>
+    </fieldset>
+  </form>
+
+  <aside class="relative flex flex-col justify-between bg-ink p-6 text-paper sm:p-10" aria-live="polite">
+    <div class="grain absolute inset-0" aria-hidden="true"></div>
+    <div class="relative">
+      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-paper/60">Orientační cena</p>
+      <p class="mt-4 whitespace-nowrap font-display text-[2rem] font-bold leading-none sm:text-5xl lg:text-[2.6rem] xl:text-5xl" data-out="range">—</p>
+      <p class="mt-2 text-sm text-paper/60">vč. DPH, odvozu a likvidace</p>
+
+      <dl class="mt-8 space-y-2.5 border-t border-paper/15 pt-6 text-[15px]" data-out="breakdown"></dl>
+
+      <ul class="mt-10 hidden space-y-3 border-t border-paper/15 pt-6 text-[15px] text-paper/80 lg:block">
+        <li class="flex gap-3"><Icon name="check" size={20} />Bez zálohy, platíte až po dokončení</li>
+        <li class="flex gap-3"><Icon name="check" size={20} />Pevná cena podle fotek do 24 hodin</li>
+        <li class="flex gap-3"><Icon name="check" size={20} />Osobní věci a dokumenty vám předáme</li>
+        <li class="flex gap-3"><Icon name="check" size={20} />Věci s hodnotou snižují cenu</li>
+      </ul>
+    </div>
+    <div class="relative mt-10">
+      <a href="/poptavka/" class="btn-invert w-full !py-4 text-base" data-calc-send>Chci přesnou cenu zdarma <Icon name="arrow" size={18} /></a>
+      <p class="mt-3 text-center text-xs text-paper/50">Výsledek je orientační. Přesnou a pevnou cenu dostanete podle fotek do 24 hodin.</p>
+    </div>
+  </aside>
+</div>
+
+<script>
+  import { initCalculator } from '@/scripts/calculator';
+  document.querySelectorAll<HTMLElement>('[data-calc]').forEach(initCalculator);
+</script>

@@ -1,0 +1,43 @@
+---
+import Base from '@/layouts/Base.astro';
+import Steps from '@/components/Steps.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import FaqList from '@/components/FaqList.astro';
+import { faqSchema } from '@/lib/schema';
+const faq = [
+  { q: 'Potřebujete obhlídku?', a: 'Většinou ne. Podle fotek dokážeme stanovit pevnou cenu. Obhlídku děláme zdarma u velkých domů a složitých zakázek.' },
+  { q: 'Kolik lidí přijede?', a: 'Podle rozsahu 2–5 pracovníků s jedním nebo dvěma vozy. Byt 2+1 zvládneme obvykle za jeden den.' },
+  { q: 'Co když najdete osobní věci?', a: 'Dokumenty, fotky, šperky, peníze a vzpomínkové předměty vždy odložíme a předáme vám.' },
+  { q: 'Jak se platí?', a: 'Po dokončení hotově nebo převodem na účet. Firmám vystavujeme fakturu.' },
+];
+---
+<Base
+  title="Jak probíhá vyklizení bytu nebo domu"
+  description="Jak probíhá vyklizení: fotky, pevná cena do 24 h, vyklizení s tříděním a odvozem, předání čistého prostoru. Bez zálohy, i bez vaší přítomnosti."
+  crumbs={[{ name: 'Jak to funguje' }]}
+  schema={[faqSchema(faq)]}
+>
+  <section class="container-x pb-16 pt-8">
+    <p class="eyebrow">Jak to funguje</p>
+    <h1 class="mt-4 max-w-4xl text-4xl font-bold leading-[1.04] sm:text-5xl lg:text-6xl">Jednoduše. Od fotky po prázdný byt.</h1>
+    <p class="lead mt-6 max-w-2xl">Celý proces jsme nastavili tak, abyste měli co nejméně starostí, a to i když bydlíte na druhém konci republiky.</p>
+    <div class="mt-14"><Steps /></div>
+  </section>
+  <section class="bg-smoke py-20 lg:py-28">
+    <div class="container-x prose-x max-w-3xl">
+      <h2 class="!mt-0">Co se děje v den vyklizení</h2>
+      <p>Přijedeme v domluvený čas, nejčastěji ráno. Nejdřív projdeme prostor a odložíme věci, které si chcete ponechat, a osobní dokumenty. Pak začneme třídit do tří proudů:</p>
+      <ol>
+        <li><strong>Druhý život</strong>: starožitnosti, retro předměty, knihy, funkční nábytek a vybavení.</li>
+        <li><strong>Recyklace</strong>: kov, papír, elektro, dřevo, sklo.</li>
+        <li><strong>Likvidace</strong>: jen to, co už opravdu nejde využít, do oprávněných zařízení.</li>
+      </ol>
+      <p>Nábytek rozebereme, všechno vyneseme, chodby a výtah chráníme a po skončení prostor zametáme. Pošleme vám fotky výsledku a předáme klíče.</p>
+    </div>
+  </section>
+  <section class="container-x grid gap-12 py-20 lg:grid-cols-[1fr_1.6fr] lg:py-28">
+    <h2 class="h-section">Časté dotazy</h2>
+    <FaqList items={faq} />
+  </section>
+  <CtaBand />
+</Base>

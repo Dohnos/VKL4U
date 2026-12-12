@@ -1,0 +1,22 @@
+---
+import { regions } from '@/data/regions';
+import { citiesInRegion, cityUrl } from '@/data/cities';
+interface Props { only?: string }
+const { only } = Astro.props;
+const list = only ? regions.filter((r) => r.key === only) : regions;
+---
+<div class:list={['grid gap-4', !only && 'md:grid-cols-2']}>
+  {list.map((r) => (
+    <div class="card">
+      <div class="flex items-baseline justify-between gap-4">
+        <h3 class="text-xl font-bold"><a href={`/${r.slug}/`} class="hover:underline">{r.name}</a></h3>
+        {r.primary && <span class="rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-paper">základna</span>}
+      </div>
+      <ul class="mt-4 flex flex-wrap gap-2">
+        {citiesInRegion(r.key).map((c) => (
+          <li><a href={cityUrl(c)} class="inline-block rounded-full border border-ash px-3 py-1.5 text-sm transition hover:border-ink hover:bg-ink hover:text-paper">{c.name}</a></li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>

@@ -1,0 +1,48 @@
+---
+import Base from '@/layouts/Base.astro';
+import SecondLife from '@/components/SecondLife.astro';
+import Photo from '@/components/Photo.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+const cats = [
+  { icon: 'gramophone', t: 'Retro a starožitnosti', items: ['nábytek 50.–80. let', 'porcelán, sklo, keramika', 'hodiny a budíky', 'rádia, gramofony, desky', 'lampy a lustry', 'hračky, odznaky, pohlednice'] },
+  { icon: 'books', t: 'Knihy a papír', items: ['beletrie a odborné knihy', 'encyklopedie a slovníky', 'komiksy a časopisy', 'noty a mapy', 'staré tisky'] },
+  { icon: 'sofa', t: 'Nábytek a vybavení', items: ['funkční nábytek', 'nádobí a kuchyňské potřeby', 'textil a lůžkoviny', 'nářadí a dílenské vybavení', 'sportovní potřeby a kola'] },
+] as const;
+---
+<Base
+  title="Druhý život věcí – starožitnosti, knihy a retro místo skládky"
+  description="Co se stane s vašimi věcmi při vyklízení? Starožitnosti, retro předměty, knihy a nábytek předáváme sběratelům, antikvariátům a charitám. Udělají radost dalším lidem."
+  crumbs={[{ name: 'Druhý život věcí' }]}
+>
+  <section class="container-x grid gap-12 pb-20 pt-8 lg:grid-cols-2 lg:items-center">
+    <div>
+      <p class="eyebrow">Naše filozofie</p>
+      <h1 class="mt-4 text-4xl font-bold leading-[1.04] sm:text-5xl lg:text-6xl">Každá věc má příběh. A často i dalšího majitele.</h1>
+      <p class="lead mt-6">Vyklízení pro nás není jen odvoz odpadu. Většina věcí, které lidé považují za „staré krámy“, může dál sloužit nebo dělat radost. Hledáme jim nový domov.</p>
+    </div>
+    <div class="aspect-[4/3] overflow-hidden rounded-[2rem] border border-ink shadow-[10px_10px_0_0_#0a0a0a]">
+      <Photo name="books" alt="Staré knihy v krabicích připravené k předání antikvariátu" priority />
+    </div>
+  </section>
+  <section class="container-x pb-20">
+    <h2 class="h-section">Co zachraňujeme</h2>
+    <div class="mt-10 grid gap-4 md:grid-cols-3">
+      {cats.map((c) => (
+        <div class="card">
+          <Icon name={c.icon} size={32} />
+          <h3 class="mt-5 text-2xl font-bold">{c.t}</h3>
+          <ul class="mt-4 space-y-2 text-[15px] text-graphite">{c.items.map((i) => <li class="flex gap-2"><Icon name="check" size={18} />{i}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+  <SecondLife heading="Kam vaše věci putují" />
+  <section class="container-x prose-x max-w-3xl py-20">
+    <h2 class="!mt-0">Proč to děláme</h2>
+    <p>Na skládkách každý rok skončí tisíce tun věcí, které by mohly dál sloužit. Mezi nimi poctivý masivní nábytek, který přežije další generaci, knihy, které ještě nikdo nečetl, nebo porcelán, který si sběratel vystaví na čestném místě.</p>
+    <p>Když věci předáme dál, ušetříme přírodu i vaše peníze. Za likvidaci platíme podle hmotnosti, takže čím víc zachráníme, tím nižší je cena vyklizení. A navíc to dělá radost.</p>
+    <p><strong>Důležité:</strong> Věci nevykupujeme. Jejich hodnotu ale promítneme do nižší ceny vyklizení nebo je odvezeme zdarma.</p>
+  </section>
+  <CtaBand title="Máte doma věci, které si zaslouží druhý život?" />
+</Base>

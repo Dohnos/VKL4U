@@ -1,0 +1,79 @@
+---
+import Base from '@/layouts/Base.astro';
+import Calculator from '@/components/Calculator.astro';
+import FaqList from '@/components/FaqList.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import { priceTable, pricing } from '@/config/pricing';
+import { faqSchema } from '@/lib/schema';
+
+const faq = [
+  { q: 'Co všechno je v ceně vyklizení?', a: 'Vynesení všech věcí, demontáž běžného nábytku, třídění, odvoz, poplatky za likvidaci odpadu a zametení. Nic se nedoplácí na místě, pokud se rozsah nezmění.' },
+  { q: 'Jak se počítá doprava?', a: `V okruhu ${pricing.freeKm} km od Olomouce je doprava zdarma. Dál účtujeme ${pricing.perKm} Kč/km tam i zpět. Když zakázku spojíme s dalšími v okolí, dopravu snížíme.` },
+  { q: 'Proč je u starožitností a knih sleva?', a: `Věci, které dostanou druhý život, nejdou do placené likvidace. Úsporu vám vracíme, orientačně ${pricing.secondLifeDiscountPct * 100} % z ceny, u hodnotnějších věcí i více.` },
+  { q: 'Platí se záloha?', a: 'Ne. Platíte až po dokončení, hotově nebo převodem. Firmám fakturujeme.' },
+  { q: 'Je cena z kalkulačky konečná?', a: 'Kalkulačka ukazuje orientační rozmezí. Pevnou cenu stanovíme podle fotek nebo po obhlídce zdarma a ta už se nemění.' },
+];
+---
+<Base
+  title="Ceník vyklizení bytu a domu – kalkulačka ceny"
+  description={`Kolik stojí vyklizení bytu, domu, sklepa nebo odvoz nábytku? Ceník od ${pricing.minimum.toLocaleString('cs-CZ')} Kč a online kalkulačka. Pevná cena podle fotek do 24 hodin.`}
+  crumbs={[{ name: 'Ceník' }]}
+  schema={[faqSchema(faq)]}
+>
+  <section class="container-x pb-12 pt-8">
+    <p class="eyebrow">Ceník a kalkulačka</p>
+    <h1 class="mt-4 max-w-4xl text-4xl font-bold leading-[1.04] sm:text-5xl lg:text-6xl">Kolik stojí vyklizení bytu nebo domu?</h1>
+    <p class="lead mt-6 max-w-2xl">Spočítejte si orientační cenu během pár vteřin. Pevnou cenu bez skrytých poplatků pošleme zdarma podle fotek.</p>
+  </section>
+
+  <section class="container-x pb-20" id="kalkulacka">
+    <Calculator />
+  </section>
+
+  <section class="bg-smoke py-20 lg:py-28">
+    <div class="container-x grid gap-12 lg:grid-cols-[1fr_1.3fr]">
+      <div>
+        <h2 class="h-section">Orientační ceník</h2>
+        <p class="lead mt-5">Ceny včetně DPH, odvozu a likvidace. Doprava v okruhu {pricing.freeKm} km od Olomouce zdarma.</p>
+        <ul class="mt-8 space-y-3 text-[15px]">
+          <li class="flex gap-3"><Icon name="check" />Bez zálohy, platíte po dokončení</li>
+          <li class="flex gap-3"><Icon name="check" />Sleva za věci s druhým životem</li>
+          <li class="flex gap-3"><Icon name="check" />Obhlídka a nacenění zdarma</li>
+        </ul>
+      </div>
+      <div class="overflow-hidden rounded-2xl border border-ink bg-paper">
+        <table class="w-full text-left">
+          <caption class="sr-only">Orientační ceník vyklízení</caption>
+          <thead class="bg-ink text-paper"><tr><th class="px-5 py-4 font-semibold">Služba</th><th class="px-5 py-4 text-right font-semibold">Cena od</th></tr></thead>
+          <tbody>
+            {priceTable.map((r) => (
+              <tr class="border-t border-ash">
+                <td class="px-5 py-4"><span class="font-medium">{r.label}</span><span class="block text-sm text-stone">{r.note}</span></td>
+                <td class="whitespace-nowrap px-5 py-4 text-right font-display text-lg font-bold">{r.from.toLocaleString('cs-CZ')} Kč</td>
+              </tr>
+            ))}
+            <tr class="border-t border-ash"><td class="px-5 py-4 font-medium">Odvoz starožitností, retro věcí a knih</td><td class="px-5 py-4 text-right font-display text-lg font-bold">často zdarma</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x grid gap-12 py-20 lg:grid-cols-[1fr_1.6fr] lg:py-28">
+    <div>
+      <p class="eyebrow">Časté dotazy</p>
+      <h2 class="h-section mt-4">Otázky k ceně</h2>
+    </div>
+    <FaqList items={faq} />
+  </section>
+
+  <CtaBand />
+</Base>
+
+<script>
+  // ?typ=dum → předvyplnění typu v kalkulačce
+  const t = new URLSearchParams(location.search).get('typ');
+  const r = t && document.querySelector<HTMLInputElement>(`[data-calc] input[name="type"][value="${CSS.escape(t)}"]`);
+  if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+</script>

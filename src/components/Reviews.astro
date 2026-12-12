@@ -1,0 +1,17 @@
+---
+import { reviews } from '@/data/reviews';
+import Icon from './Icon.astro';
+interface Props { limit?: number }
+const { limit = 3 } = Astro.props;
+---
+<ul class="grid gap-4 md:grid-cols-3">
+  {reviews.slice(0, limit).map((r) => (
+    <li class="card flex flex-col">
+      <div class="flex gap-0.5" role="img" aria-label={`Hodnocení ${r.rating} z 5`}>
+        {[...Array(r.rating)].map(() => <Icon name="star" size={18} />)}
+      </div>
+      <blockquote class="mt-4 flex-1 text-[15px] leading-relaxed text-graphite">„{r.text}“</blockquote>
+      <p class="mt-6 text-sm"><strong class="font-semibold">{r.name}</strong> · {r.city}<br /><span class="text-stone">{r.service}</span></p>
+    </li>
+  ))}
+</ul>

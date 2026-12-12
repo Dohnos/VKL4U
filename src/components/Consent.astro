@@ -1,0 +1,67 @@
+---
+/**
+ * Cookie lišta + Google Consent Mode v2. Analytika se načte až po souhlasu.
+ * Zobrazí se jen tehdy, když je nastaveno PUBLIC_GA_ID nebo PUBLIC_SKLIK_RETARGETING_ID.
+ */
+const gaId = import.meta.env.PUBLIC_GA_ID ?? '';
+const sklikId = import.meta.env.PUBLIC_SKLIK_RETARGETING_ID ?? '';
+const enabled = Boolean(gaId || sklikId);
+---
+{enabled && (
+  <>
+    <div id="consent" hidden class="fixed inset-x-3 bottom-20 z-[60] mx-auto max-w-xl rounded-2xl border border-ink bg-paper p-5 shadow-[6px_6px_0_0_#0a0a0a] sm:bottom-6">
+      <p class="font-display text-lg font-bold">Cookies</p>
+      <p class="mt-2 text-sm text-graphite">
+        Používáme analytické a marketingové cookies, abychom věděli, co na webu funguje. Nezbytné cookies jsou vždy zapnuté.
+        <a href="/ochrana-osobnich-udaju/" class="underline">Více informací</a>.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button type="button" data-consent="all" class="btn-dark !py-2.5">Přijmout vše</button>
+        <button type="button" data-consent="none" class="btn-light !py-2.5">Jen nezbytné</button>
+      </div>
+    </div>
+    <script is:inline define:vars={{ gaId, sklikId }}>
+      (function () {
+        var KEY = 'v4u-consent';
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        window.gtag = gtag;
+        gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+        function load() {
+          if (gaId) {
+            var s = document.createElement('script');
+            s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+            document.head.appendChild(s);
+            gtag('js', new Date()); gtag('config', gaId);
+          }
+          if (sklikId) {
+            var r = document.createElement('script');
+            r.async = true; r.src = 'https://c.seznam.cz/js/rc.js';
+            r.onload = function () { window.rc && window.rc.retargetingHit && window.rc.retargetingHit({ rtgId: Number(sklikId), consent: 1 }); };
+            document.head.appendChild(r);
+          }
+        }
+        function apply(v) {
+          var granted = v === 'all' ? 'granted' : 'denied';
+          gtag('consent', 'update', { ad_storage: granted, ad_user_data: granted, ad_personalization: granted, analytics_storage: granted });
+          if (v === 'all') load();
+        }
+        var box = document.getElementById('consent');
+        var saved = localStorage.getItem(KEY);
+        if (saved) apply(saved); else box.hidden = false;
+        document.addEventListener('click', function (e) {
+          var t = e.target.closest('[data-consent],[data-consent-open]');
+          if (!t) return;
+          if (t.hasAttribute('data-consent-open')) { box.hidden = false; return; }
+          var v = t.getAttribute('data-consent');
+          localStorage.setItem(KEY, v); box.hidden = true; apply(v);
+        });
+        // měření konverzí – kliknutí na telefon / WhatsApp
+        document.addEventListener('click', function (e) {
+          var a = e.target.closest('a[href^="tel:"],a[href*="wa.me"]');
+          if (a) gtag('event', a.href.indexOf('tel:') === 0 ? 'click_phone' : 'click_whatsapp');
+        });
+      })();
+    </script>
+  </>
+)}
